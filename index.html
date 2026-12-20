@@ -271,6 +271,33 @@ nav button{font-size:12px}
 .wk7 button.sel span{color:var(--ink);font-weight:700}
 .wk7 .gl{position:absolute;left:0;right:0;border-top:1.5px dashed var(--mut);opacity:.5;pointer-events:none}
 .fnote{font-size:13px}
+/* ---------- цель и подбор ---------- */
+.pre{margin:10px 0 2px}
+.pre .seg{margin:6px 0}
+.pre .seg button{min-height:40px;font-size:14px}
+.prei{font-size:14px;color:var(--mut);margin:6px 2px 0;line-height:1.35}
+.goal h3{font-size:22px;margin-bottom:6px}
+.goal .mh{display:flex;justify-content:space-between;align-items:center}.goal .mh b{font-size:20px}.goal .mh .lnk{min-height:36px}
+.gg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+.gg label,.gl1{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut);margin-top:8px}
+.gg label{margin-top:0}
+.gtypes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.gtypes button{min-height:52px;font-size:15px;background:var(--bg);line-height:1.2}
+.gtypes button[aria-pressed=true],.goal .seg button[aria-pressed=true]{background:var(--red);color:#fff}
+.gnow{display:flex;gap:18px;margin:8px 0}
+.gnow div{display:flex;flex-direction:column;line-height:1.05}
+.gnow b{font-size:32px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.gnow span{font-size:13px;color:var(--mut)}
+.wch{width:100%;height:auto;display:block;margin:4px 0}
+.wch polyline{fill:none;stroke:var(--blue);stroke-width:2.5;stroke-linejoin:round}
+.wch circle{fill:var(--blue)}
+.wch .gl2{stroke:var(--grn);stroke-width:1.5;stroke-dasharray:4 4}
+.wch text{fill:var(--mut);font-size:11px;font-family:-apple-system,system-ui,sans-serif}
+.gtr{font-size:15px;margin:6px 0}
+.wlog{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:10px 0}
+.gnorm{background:var(--bg);border-radius:14px;padding:10px 12px;margin-top:8px}
+.gnorm p{margin:2px 0}.gnorm b{font-size:20px}
+.m3 small{font-size:12px;color:var(--mut);font-weight:600}
 </style>
 </head>
 <body>
@@ -691,7 +718,7 @@ function advise(it,exclude){
  if(it.dl&&top>0){let w=rs(top*0.9);if(w>=top)w=top-step;w=Math.max(0,w);return{w,text:'Лёгкая неделя: '+fmtW(w)+' кг вместо '+fmtW(top)+', без отказа'}}
  const isLow=x=>x.sets.some(s=>num(s.r)<it.repMin),f=last.feel;
  if(last.sets.length>=(it.n||1)&&ws.every(w=>w===top)&&last.sets.every(s=>num(s.r)>=it.repMax)){
-  if(f==='hard')return{w:top,text:'Повторы сделаны, но было тяжело: ещё раз '+fmtW(top)+' кг'};
+  if(f==='hard'||it.tired)return{w:top,text:(it.tired?'Сегодня усталость':'Повторы сделаны, но было тяжело')+': ещё раз '+fmtW(top)+' кг'};
   const inc=f==='easy'?Math.max(step,rs(top*0.1)):step;
   return{w:top+inc,up:true,text:(f==='easy'?'Было легко: ':'Все подходы по '+it.repMax+'+: ')+'добавь '+fmtW(inc)+' кг, '+fmtW(top+inc)+' кг'};
  }
@@ -741,14 +768,14 @@ function swapInPlan(tid,oldName,nm,k){
 // ---------- тренировка ----------
 let saveT=null;
 function saveCur(now){clearTimeout(saveT);const c=S.cur;if(!c||c.draft)return;const go=()=>put('wo',c.id,strip(c));if(now)go();else saveT=setTimeout(go,600)}
-function strip(c){const o=clone(c);delete o.draft;delete o.custom;delete o.sig;delete o.dlWhy;o.items.forEach(it=>delete it.ed);return o}
+function strip(c){const o=clone(c);delete o.draft;delete o.custom;delete o.sig;delete o.dlWhy;delete o.plan;o.items.forEach(it=>delete it.ed);return o}
 function mkItem(x){return{name:x.name,kind:x.kind||'w',n:Math.max(1,num(x.n)||1),repMin:num(x.repMin)||10,repMax:num(x.repMax)||12,step:num(x.step)??2.5,sets:[]}}
 function defaultTpl(){const all=templates(),last=workouts().find(w=>w.templateId);return(last&&all.find(t=>t.id===last.templateId))||all[0]||null}
 function makeDraft(t){
- const tid=t?t.id:null;if(!S.dopt||S.dopt.tid!==tid||S.dopt.day!==today())S.dopt={tid,day:today(),forceA:false,revert:[]};
+ const tid=t?t.id:null;if(!S.dopt||S.dopt.tid!==tid||S.dopt.day!==today())S.dopt={tid,day:today(),forceA:false,revert:[],feel:'ok',time:0};
  const p=planFor(t,S.dopt);
  S.cur={id:rid(),draft:true,date:today(),templateId:tid,templateName:t?t.name:'Свободная тренировка',tnote:t?t.note||'':'',note:'',startedAt:null,finishedAt:null,items:t?p.items:[]};
- if(t){S.cur.ab=p.ab;S.cur.sig=sigOf(p);if(p.dl){S.cur.deload=true;S.cur.dlWhy=p.dl.why}}
+ if(t){S.cur.ab=p.ab;S.cur.sig=sigOf(p);S.cur.pre={feel:S.dopt.feel,time:S.dopt.time};S.cur.plan={est:p.est,wave:p.wave,cut:p.cut};if(p.dl){S.cur.deload=true;S.cur.dlWhy=p.dl.why}}
  S.open=0;S.how=null;S.alt=null;
 }
 function startFrom(t){
@@ -896,13 +923,15 @@ function planFor(t,opt){
   x.slot=pi;x.rot={from:it.name,kind,why};return x;
  });
  if(out.dl)out.items.forEach(x=>{if(x.kind!=='t'){x.dl=true;if(x.n>=3)x.n--}});
+ tunePlan(out,opt);
  return out;
 }
-const sigOf=p=>JSON.stringify([p.ab,!!p.dl,p.items.map(x=>x.name+':'+x.n)]);
+const sigOf=p=>JSON.stringify([p.ab,!!p.dl,p.items.map(x=>x.name+':'+x.n+':'+x.repMin+'-'+x.repMax)]);
 function smartHtml(c){
  if(!c.draft||!c.templateId)return'';
  const rot=c.items.filter(x=>x.rot),B=c.ab==='B';
  let h='<div class="smart"><div class="smh"><span class="abl">'+(B?'Б':'А')+'</span><div><b>'+(B?'Вариации':'Основные упражнения')+'</b><p>'+(B?'Те же мышцы, другой хват, угол или снаряд. Следующая тренировка будет А.':'По ним видно прогресс. Следующая тренировка будет Б, с вариациями.')+'</p></div></div>';
+ h+=preHtml(c);
  if(c.deload)h+='<div class="dlw"><b>Лёгкая неделя.</b> '+esc(c.dlWhy||'')+'. Веса −10%, на подход меньше, без отказа.<button class="lnk" data-sm="nodl">Обычная неделя</button></div>';
  rot.forEach(x=>{h+='<div class="smr"><span><s>'+esc(x.rot.from)+'</s> '+esc(x.name)+'<small>'+esc(x.rot.why)+'</small></span><button data-sm="keep" data-slot="'+x.slot+'">Оставить</button></div>'});
  if(B&&rot.length)h+='<button class="lnk" data-sm="toA">Сделать как в плане</button>';
@@ -912,6 +941,8 @@ function smartClick(b){
  const c=S.cur,t=c&&templates().find(x=>x.id===c.templateId);if(!t)return;const a=b.dataset.sm;
  if(a==='nodl'){putSM({skip:mondayOf(today())});toast('Неделя обычная')}
  if(a==='toA')S.dopt.forceA=true;
+ if(a==='feel')S.dopt.feel=b.dataset.v;
+ if(a==='time')S.dopt.time=+b.dataset.v;
  if(a==='keep'){const pi=+b.dataset.slot,x=c.items.find(y=>y.slot===pi);if(x&&x.rot){if(x.rot.kind==='anchor'){const k=Object.assign({},SM().keep);k[pi]={name:x.rot.from,at:streak(pi,x.rot.from,'A')};putSM({keep:k})}S.dopt.revert.push(pi);toast('Оставил «'+x.rot.from+'»')}}
  makeDraft(t);renderWk();
 }
@@ -934,6 +965,100 @@ function ringsHtml(){
  +'<div><span>Подходы сегодня</span><b class="c2">'+dn+'<small>/'+plS+'</small></b></div>'
  +'<div><span>Упражнения с ростом веса</span><b class="c3">'+up+'<small>/'+tot+'</small></b></div></div></div>';
 }
+
+
+// ---------- цель, самочувствие, время, волны ----------
+// Норма: Миффлин — Сан Жеор × активность; белок по г/кг (ISSN); жиры ~25% калорий; углеводы — остаток.
+const GOALS={fat:{n:'Сбросить жир',k:-0.2,p:2.0,rest:75,cardio:25},recomp:{n:'Рельеф, сохранить мышцы',k:-0.1,p:2.0,rest:90,cardio:20},mass:{n:'Набрать массу',k:0.1,p:1.8,rest:105,rep:[8,12],plus:1},str:{n:'Сила',k:0.05,p:1.8,rest:150,rep:[6,8]}};
+const ACT=[[1.2,'Сидячая работа, мало движения'],[1.375,'Тренировки 1–3 раза в неделю'],[1.55,'Тренировки 3–5 раз в неделю'],[1.725,'Почти каждый день']];
+const EXP=[['new','Новичок'],['back','Возвращаюсь после перерыва'],['pro','Тренируюсь давно']];
+const COMP=[0,1,2,4],PRI=[0,1,2,4,6,7,8,5,3,10,11,9,12];
+const GL=()=>S.tpl._goal||null;
+const GG=()=>{const g=GL();return g&&GOALS[g.type]?GOALS[g.type]:null};
+const bodyLog=()=>((S.tpl._body||{}).log||[]).slice().sort((a,b)=>a.d<b.d?-1:1);
+const curW=()=>{const l=bodyLog();return l.length?l[l.length-1].w:(GL()||{}).w};
+function norm(){const g=GL(),G=GG();if(!g||!G||!g.w||!g.h||!g.age||!g.sex)return null;const w=curW()||g.w;const bmr=10*w+6.25*g.h-5*g.age+(g.sex==='f'?-161:5),tdee=bmr*(g.act||1.375);
+ const kcal=Math.round(tdee*(1+G.k)/10)*10,p=Math.round(G.p*w),f=Math.round(kcal*0.25/9),c=Math.max(0,Math.round((kcal-p*4-f*9)/4));return{bmr:Math.round(bmr),tdee:Math.round(tdee),kcal,p,f,c}}
+const restFor=it=>{const G=GG();if(!G)return 90;return G.rep&&G.rest>120?(COMP.includes(it.slot)?G.rest:90):G.rest};
+function waveWeek(){const mon=mondayOf(today()),ws=finished().filter(w=>w.date<mon),lastDl=ws.filter(w=>w.deload).map(w=>mondayOf(w.date)).sort().pop()||'';return new Set(ws.filter(w=>mondayOf(w.date)>lastDl).map(w=>mondayOf(w.date))).size%4}
+const WAVE=[['втягивающая','на основных на подход меньше'],['обычная',''],['ударная','на основных +1 подход'],['обычная','']];
+const estMin=its=>Math.round(7+its.reduce((a,it)=>a+(it.kind==='t'?(it.repMax||20):it.n*(1+restFor(it)/60)+1),0));
+function tunePlan(out,opt){
+ const G=GG(),its=out.items,wk=waveWeek();out.wave=out.dl?null:wk;out.cut=[];
+ its.forEach(x=>{
+  if(x.kind==='t'){if(G&&G.cardio)x.repMin=x.repMax=Math.max(x.repMax||20,G.cardio);return}
+  if(G&&COMP.includes(x.slot)){if(G.rep){x.repMin=G.rep[0];x.repMax=G.rep[1]}if(G.plus&&!out.dl)x.n++}
+  if(!out.dl&&COMP.includes(x.slot)){if(wk===0)x.n=Math.max(2,x.n-1);if(wk===2)x.n=Math.min(5,x.n+1)}
+  if(opt.feel==='tired'){if(x.n>=3)x.n--;x.tired=true}
+ });
+ if(opt.time){let list=its.slice();const pr=x=>{const i=PRI.indexOf(x.slot);return i<0?99:i};
+  for(let guard=0;guard<60&&estMin(list)>opt.time;guard++){
+   const c=list.find(x=>x.kind==='t'&&x.repMax>10);if(c){c.repMax=c.repMin=Math.max(10,c.repMax-5);continue}
+   const w=list.filter(x=>x.kind!=='t'),drop=w.slice().sort((a,b)=>pr(b)-pr(a))[0];
+   if(drop&&pr(drop)>=4&&w.length>4){list=list.filter(x=>x!==drop);out.cut.push(drop.name);continue}
+   const big=w.filter(x=>x.n>2).sort((a,b)=>pr(b)-pr(a))[0];if(big){big.n--;continue}
+   break}
+  out.items=list}
+ out.est=estMin(out.items);
+}
+function preHtml(c){
+ const pre=c.pre||{},pl=c.plan||{},w=pl.wave;
+ return'<div class="pre"><div class="seg" role="group" aria-label="Самочувствие">'+[['good','Бодр'],['ok','Норм'],['tired','Устал']].map(([k,l])=>'<button data-sm="feel" data-v="'+k+'" aria-pressed="'+((pre.feel||'ok')===k)+'">'+l+'</button>').join('')+'</div>'
+ +'<div class="seg" role="group" aria-label="Время на тренировку">'+[[0,'Сколько надо'],[30,'30 мин'],[45,'45'],[60,'60'],[75,'75']].map(([k,l])=>'<button data-sm="time" data-v="'+k+'" aria-pressed="'+((pre.time||0)===k)+'">'+l+'</button>').join('')+'</div>'
+ +'<p class="prei">Около '+(pl.est||'?')+' мин.'+(w!=null?' Неделя '+(w+1)+' из 4: '+WAVE[w][0]+(WAVE[w][1]?', '+WAVE[w][1]:'')+'.':'')+(pre.feel==='tired'?' Устал: вес не прибавляю, где было 3 подхода, будет 2.':'')+(pl.cut&&pl.cut.length?' Чтобы уложиться, убрал: '+esc(pl.cut.join(', ').toLowerCase())+'.':'')+(pre.time&&pl.est>pre.time?' Быстрее не уложить без основных упражнений.':'')+'</p></div>';
+}
+// ---------- блок цели в «Прогрессе» ----------
+function wTrend(){const l=bodyLog().slice(-20);if(l.length<3)return null;const t0=dParse(l[0].d).getTime(),P=l.map(x=>[(dParse(x.d).getTime()-t0)/864e5,x.w]);const span=P[P.length-1][0];if(span<6)return null;
+ const n=P.length,mx=P.reduce((a,p)=>a+p[0],0)/n,my=P.reduce((a,p)=>a+p[1],0)/n,sl=P.reduce((a,p)=>a+(p[0]-mx)*(p[1]-my),0)/(P.reduce((a,p)=>a+(p[0]-mx)**2,0)||1);return sl*7}
+function strengthLine(){const names=new Set();finished().forEach(w=>(w.items||[]).forEach(it=>{if(it.kind!=='t')names.add(it.name)}));const ch=[];
+ for(const n of names){const ss=sessionsFor(n,null).filter(x=>!x.deload);if(ss.length<3)continue;const e=x=>Math.max(...x.sets.map(s=>(num(s.w)||0)*(1+(num(s.r)||0)/30)));const a=e(ss[0]),b=e(ss[ss.length-1]);if(a>0)ch.push((b-a)/a*100)}
+ if(!ch.length)return'';ch.sort((a,b)=>a-b);const m=ch[Math.floor(ch.length/2)];return'Сила: '+(m>=0?'+':'')+Math.round(m)+'% расчётного максимума, медиана по '+ch.length+' упражнениям.'}
+function wChart(goalW){const l=bodyLog().slice(-30);if(l.length<2)return'';const ws=l.map(x=>x.w).concat(goalW?[goalW]:[]);let lo=Math.min(...ws)-1,hi=Math.max(...ws)+1;const W=300,H=110,x=i=>8+i*(W-16)/(l.length-1),y=v=>8+(H-24)*(1-(v-lo)/(hi-lo));
+ return'<svg class="wch" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Вес тела">'+(goalW?'<line x1="8" x2="'+(W-8)+'" y1="'+y(goalW).toFixed(1)+'" y2="'+y(goalW).toFixed(1)+'" class="gl2"/><text x="'+(W-8)+'" y="'+(y(goalW)-4).toFixed(1)+'" text-anchor="end">цель '+fmtW(goalW)+'</text>':'')+'<polyline points="'+l.map((p,i)=>x(i).toFixed(1)+','+y(p.w).toFixed(1)).join(' ')+'"/>'+l.map((p,i)=>'<circle r="3" cx="'+x(i).toFixed(1)+'" cy="'+y(p.w).toFixed(1)+'"/>').join('')+'</svg>'}
+function goalHtml(){
+ const g=GL(),G=GG();
+ if(S.gEdit){const v=g||{type:'recomp',act:1.375};
+  return'<div class="card goal"><h3>Цель</h3><p class="lbl">Сейчас</p><div class="seg">'+[['m','Мужчина'],['f','Женщина']].map(([k,l])=>'<button data-gsex="'+k+'" aria-pressed="'+(v.sex===k)+'">'+l+'</button>').join('')+'</div>'
+  +'<div class="gg"><label>Возраст<input id="gage" inputmode="numeric" value="'+esc(v.age||'')+'"></label><label>Рост, см<input id="gh" inputmode="numeric" value="'+esc(v.h||'')+'"></label><label>Вес, кг<input id="gw" inputmode="decimal" value="'+esc(fmtW(curW()||v.w)||'')+'"></label><label>Талия, см<input id="gwaist" inputmode="numeric" value="'+esc(v.waist||'')+'" placeholder="по желанию"></label></div>'
+  +'<label class="gl1">Активность<select id="gact">'+ACT.map(([k,l])=>'<option value="'+k+'"'+(+v.act===k?' selected':'')+'>'+l+'</option>').join('')+'</select></label>'
+  +'<label class="gl1">Опыт<select id="gexp">'+EXP.map(([k,l])=>'<option value="'+k+'"'+(v.exp===k?' selected':'')+'>'+l+'</option>').join('')+'</select></label>'
+  +'<p class="lbl">Хочу</p><div class="gtypes">'+Object.entries(GOALS).map(([k,o])=>'<button data-gtype="'+k+'" aria-pressed="'+(v.type===k)+'">'+o.n+'</button>').join('')+'</div>'
+  +'<div class="gg"><label>Целевой вес, кг<input id="gtw" inputmode="decimal" value="'+esc(v.tw||'')+'" placeholder="по желанию"></label><label>К дате<input id="gdate" type="date" value="'+esc(v.date||'')+'"></label></div>'
+  +'<div class="row" style="margin-top:12px"><button class="primary" data-g="save">Сохранить</button>'+(g?'<button class="ghost" data-g="cancel">Отмена</button>':'')+'</div></div>'}
+ if(!g)return'<div class="card goal"><h3>Цель</h3><p class="mut" style="margin:4px 0 10px">Укажи, где ты сейчас и чего хочешь. Тогда страница сама посчитает норму калорий и БЖУ и подстроит тренировки.</p><button class="primary wide" data-g="edit">Задать цель</button></div>';
+ const nm=norm(),cw=curW(),tr=wTrend(),eg=EAT().goal;
+ let h='<div class="card goal"><div class="mh"><b>'+esc(G?G.n:'Цель')+'</b><button class="lnk" data-g="edit">Изменить</button></div>';
+ h+='<div class="gnow"><div><b>'+(cw?fmtW(cw):'—')+'</b><span>кг сейчас</span></div>'+(g.tw?'<div><b class="c3">'+fmtW(g.tw)+'</b><span>цель</span></div><div><b>'+(cw?fmtW(Math.round(Math.abs(cw-g.tw)*10)/10):'—')+'</b><span>осталось, кг</span></div>':'')+'</div>';
+ h+=wChart(g.tw);
+ if(tr!=null){h+='<p class="gtr">Тренд: '+(tr>0?'+':'')+fmtW(Math.round(tr*10)/10)+' кг в неделю.';if(g.tw&&cw&&Math.abs(tr)>0.05&&Math.sign(g.tw-cw)===Math.sign(tr))h+=' При таком темпе цель примерно через '+Math.ceil(Math.abs(g.tw-cw)/Math.abs(tr))+' нед.';h+='</p>'}
+ h+='<form class="wlog" id="wlog"><input id="wnew" inputmode="decimal" placeholder="Вес сегодня, кг" aria-label="Вес сегодня, кг"><button class="primary">Записать вес</button></form>';
+ if(nm){h+='<div class="gnorm"><p><b>'+nm.kcal+' ккал</b> в день: белки '+nm.p+' г, жиры '+nm.f+' г, углеводы '+nm.c+' г.</p><p class="mut">Обмен покоя около '+nm.bmr+' ккал, с активностью около '+nm.tdee+'.</p>';
+  if(eg&&Math.abs(eg-nm.kcal)>=50)h+='<p class="mut">В «Еде» сейчас стоит твоя цель '+eg+' ккал.</p><button class="lnk" data-g="usecalc">Поставить '+nm.kcal+' ккал в «Еду»</button>';
+  else if(!eg)h+='<button class="lnk" data-g="usecalc">Поставить '+nm.kcal+' ккал в «Еду»</button>';
+  h+='</div>'}
+ const sl=strengthLine();if(sl)h+='<p class="gtr">'+esc(sl)+'</p>';
+ return h+'</div>';
+}
+function goalSave(){
+ const gv=id=>num($('#'+id)&&$('#'+id).value),cur=S.gDraft||{};
+ const g={sex:cur.sex,age:Math.round(gv('gage')||0),h:Math.round(gv('gh')||0),w:gv('gw'),waist:gv('gwaist')||null,act:+$('#gact').value,exp:$('#gexp').value,type:cur.type||'recomp',tw:gv('gtw')||null,date:$('#gdate').value||null};
+ if(!g.sex){toast('Выбери пол: он нужен для формулы');return}
+ if(!(g.age>=14&&g.age<=90)||!(g.h>=120&&g.h<=230)||!(g.w>=35&&g.w<=250)){toast('Проверь возраст, рост и вес');return}
+ put('tpl','_goal',g);const l=bodyLog();if(!l.length||l[l.length-1].w!==g.w)put('tpl','_body',{log:[...l.filter(x=>x.d!==today()),{d:today(),w:g.w}]});
+ S.gEdit=false;S.gDraft=null;renderProg();toast('Цель сохранена');
+}
+$('#v-prog').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.gsex){S.gDraft=Object.assign(S.gDraft||{},{sex:b.dataset.gsex});b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));return}
+ if(b.dataset.gtype){S.gDraft=Object.assign(S.gDraft||{},{type:b.dataset.gtype});b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));return}
+ const a=b.dataset.g;if(!a)return;
+ if(a==='edit'){const g=GL();S.gDraft=g?{sex:g.sex,type:g.type}:{type:'recomp'};S.gEdit=true;renderProg();return}
+ if(a==='cancel'){S.gEdit=false;renderProg();return}
+ if(a==='save'){goalSave();return}
+ if(a==='usecalc'){const nm=norm();if(nm){put('tpl','_eat',Object.assign({},EAT(),{goal:nm.kcal}));toast('В «Еде» теперь '+nm.kcal+' ккал');renderProg()}return}
+});
+$('#v-prog').addEventListener('submit',e=>{if(e.target.id!=='wlog')return;e.preventDefault();const w=num($('#wnew').value);if(!(w>=35&&w<=250)){$('#wnew').classList.add('need');return}
+ put('tpl','_body',{log:[...bodyLog().filter(x=>x.d!==today()),{d:today(),w}]});renderProg();toast('Вес записан')});
 
 function renderWk(){
  const v=$('#v-wk');
@@ -1001,7 +1126,7 @@ $('#v-wk').addEventListener('click',e=>{
   const full=doneSets(it).length>=it.n;
   if(full){const nx=nextOpen(i);S.open=nx;S.how=null;S.alt=null;renderWk();if(nx!=null)setTimeout(()=>document.querySelector('.ex[data-i="'+nx+'"]')?.scrollIntoView({block:'start',behavior:'smooth'}),50)}
   else renderWk();
-  saveCur(true);if(it.kind!=='t')startRest(90);
+  saveCur(true);if(it.kind!=='t')startRest(restFor(it));
   showUndo(()=>{const k2=it.sets.indexOf(ns);if(k2<0)return;it.sets.splice(k2,1);delete it.ed;S.open=c.items.indexOf(it);stopRest();renderWk();saveCur(true);toast('Подход отменён')});
  }
 });
@@ -1104,9 +1229,12 @@ function renderProg(){
  +'<li>Если вес и повторы не растут 3 тренировки подряд, упражнение меняется раньше.</li>'
  +'<li>Вес держишь, пока во всех подходах не сделаешь верхнюю границу повторов, тогда +2–2,5 кг. «Легко» после тренировки: шаг до 10%. «Тяжело»: вес не растёт. Два раза не добрал нижнюю границу: минус около 10%.</li>'
  +'<li>Каждая 5-я неделя лёгкая: веса −10%, на подход меньше. Раньше, если 2 недели нет прироста или 2 из 3 тренировок были тяжёлыми.</li>'
+ +'<li>Цель задаёт тренировки: для рельефа и сброса жира отдых короче и больше кардио, для массы на основных +1 подход и 8–12 повторов, для силы 6–8 повторов и отдых дольше.</li>'
+ +'<li>Перед тренировкой выбираешь самочувствие и время. Устал: на подход меньше, вес не растёт. Мало времени: первыми убираются мелкие упражнения. Недели идут волной: втягивающая, обычная, ударная, обычная, потом лёгкая.</li>'
+ +'<li>Норма калорий: обмен покоя по формуле Миффлина — Сан Жеора × активность, для сброса жира −20%, для рельефа −10%, для массы +10%. Белок 1,8–2 г на кг веса, жиры около 25% калорий, остальное углеводы.</li>'
  +'<li>Ноги только лёгкие, без тяжёлого приседа и становой. Выдох на усилии, дыхание не задерживать.</li></ul>'
- +'<p class="src">Основа: позиция ACSM о прогрессии в силовых тренировках (2009); обзор Kassiano и др. о вариации упражнений (2022): менять системно, а не хаотично; консенсус Bell и др. о разгрузочных неделях (Sports Medicine – Open, 2023).</p></details>';
- let h='<h2>Прогресс</h2>'+(progressLine()?'<p class="note" style="background:var(--okt);color:var(--ok)">'+esc(progressLine())+'</p>':'')+nx+rule+'<div class="stats"><div><b>'+ws.length+'</b><span>тренировок всего</span></div><div><b>'+w7.length+'</b><span>за 7 дней</span></div><div><b>'+fmtW(Math.round(w7.reduce((a,w)=>a+volume(w),0)/1000*10)/10)+' т</b><span>объём за 7 дней</span></div></div>';
+ +'<p class="src">Основа: позиция ACSM о прогрессии в силовых тренировках (2009); обзор Kassiano и др. о вариации упражнений (2022): менять системно, а не хаотично; консенсус Bell и др. о разгрузочных неделях (Sports Medicine – Open, 2023); формула Миффлина — Сан Жеора (1990) для расхода калорий; позиция ISSN по белку (Jäger и др., 2017).</p></details>';
+ let h='<h2>Прогресс</h2>'+goalHtml()+(progressLine()?'<p class="note" style="background:var(--okt);color:var(--ok)">'+esc(progressLine())+'</p>':'')+nx+rule+'<div class="stats"><div><b>'+ws.length+'</b><span>тренировок всего</span></div><div><b>'+w7.length+'</b><span>за 7 дней</span></div><div><b>'+fmtW(Math.round(w7.reduce((a,w)=>a+volume(w),0)/1000*10)/10)+' т</b><span>объём за 7 дней</span></div></div>';
  if(!names.length){v.innerHTML=h+'<p class="mut">Графики появятся после первой законченной тренировки.</p>';return}
  const isT=kindOf(S.pex)==='t';
  h+='<select id="pex" aria-label="Упражнение">'+names.map(n=>'<option'+(n===S.pex?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select>';
@@ -1206,6 +1334,7 @@ $('#v-tech').addEventListener('toggle',e=>{const d=e.target;if(d.tagName==='DETA
 // ---------- перекусы ----------
 const FOOD=[['Кефир 2,5%, бутылка 500 мл','≈ 14–15 г'],['Питьевой йогурт, 300 г','≈ 8–9 г'],['Протеиновый йогурт или напиток','10–20 г, смотри этикетку'],['Творог 5%, пачка 200 г','≈ 32–36 г'],['Яйца варёные, 2 шт.','≈ 12 г'],['Сыр твёрдый, 50 г','≈ 12 г'],['Куриная грудка готовая, 100 г','≈ 25–30 г'],['Тунец в собственном соку, 100 г','≈ 22–25 г'],['Протеиновый батончик','от 15 г, иначе не брать']];
 $('#food').innerHTML=FOOD.map(([a,b])=>'<div><span>'+esc(a)+'</span><span><b>'+esc(b)+'</b></span></div>').join('');
+
 
 
 // ---------- калории ----------
@@ -1448,14 +1577,325 @@ FD2.split('\n').forEach(l=>{const [n,al,vv,us,d]=l.split(';');const u={};us.spli
  const k=new RegExp(al.split(',').map(a=>/[\\(|?]/.test(a)?a:a.split(' ').join('\\S*\\s+')).join('|'));
  const f={n,k,v:vv.split(' ').map(Number),u,d:d||Object.keys(u)[0]};if(u.порция>=100)f.s=Math.round(u.порция*0.75);FD.push(f)});
 
+
+// Продукты по способу готовки и сухие крупы: строятся из базовых значений.
+// Жарка: +7 г жира на 100 г (масло), копчение: меньше воды (×1,25), запекание и тушение — чуть плотнее. Значения примерные.
+const BASES=`Печень|печен(ь|к|и|ью)(?!е)|170 25 5 3
+Куриная грудка|грудк|165 31 3.6 0
+Куриное бедро|бедр|210 26 11 0
+Куриные крылья|крыл|250 23 17 0
+Куриная голень|голен|190 27 9 0
+Курица|кур(иц|ин|я)|210 26 11 0
+Индейка|индейк|индюш|140 29 2 0
+Говядина|говяд|250 26 16 0
+Телятина|телят|170 24 8 0
+Свинина|свин|270 25 19 0
+Баранина|баран|280 20 22 0
+Утка|утк|300 19 25 0
+Кролик|крол|180 21 9 0
+Фарш|фарш|250 24 17 0
+Лосось|лосос|семг|208 20 13 0
+Форель|форел|190 20 12 0
+Минтай|минта|80 17 1 0
+Хек|(^|\\s)хек|90 18 2 0
+Треска|треск|85 19 0.7 0
+Тилапия|тилапи|130 26 2.7 0
+Скумбрия|скумбр|200 18 13 0
+Сельдь|сельд|селедк|200 17 15 0
+Карп|(^|\\s)карп|130 18 6 0
+Судак|судак|95 20 1 0
+Дорадо|дорад|100 18 3 0
+Камбала|камбал|90 16 3 0
+Горбуша|горбуш|150 22 7 0
+Тунец|тунец|тунц|130 29 1 0
+Креветки|кревет|99 24 0.3 0.2
+Кальмар|кальмар|110 18 2 3`;
+const METH=[['варка','варен|отварн',v=>v],['запекание','запеч|духовк|запекан',v=>[v[0]*1.05,v[1]*1.05,v[2]*1.05,v[3]]],['тушение','тушен',v=>[v[0]+18,v[1],v[2]+2,v[3]]],['гриль','гриль|грил|на углях|мангал',v=>v],['жарка','жарен|обжар',v=>[v[0]+63,v[1],v[2]+7,v[3]]],['копчение','копчен',v=>[v[0]*1.25,v[1]*1.25,v[2]*1.25,v[3]]],['на пару','на пару|паров',v=>[v[0]*0.97,v[1],v[2]*0.95,v[3]]]];
+const GEN=[],PLAIN=[];
+BASES.split('\n').forEach(l=>{const p=l.split('|'),vals=p.pop().split(' ').map(Number),n=p.shift(),B=p.join('|');
+ METH.forEach(([lab,M,fx])=>GEN.push({n:n+' ('+lab+')',k:new RegExp('(?:'+B+')[^,]{0,25}?(?:'+M+')|(?:'+M+')[^,]{0,25}?(?:'+B+')'),v:fx(vals).map(x=>Math.round(x*10)/10),u:{порция:150,шт:120},d:'порция',s:120}));
+ PLAIN.push({n,k:new RegExp(B),v:vals,u:{порция:150,шт:120},d:'порция',s:120})});
+const DRY=`Гречка|греч|313 12.6 3.3 62
+Рис|рис(?!ов)|344 7 1 77
+Рис бурый|бур\\S* рис|рис\\S* бур|362 7.5 2.7 76
+Овсяные хлопья|овсян|геркулес|366 12 6 60
+Макароны|макарон|спагет|рожк|350 12 1.5 70
+Булгур|булгур|342 12 1.3 76
+Перловка|перлов|320 9 1 73
+Пшено|пшен|342 11 3 67
+Кускус|кускус|376 13 0.6 77
+Киноа|киноа|368 14 6 64
+Чечевица|чечевиц|352 24 1 60
+Манка|манк|манн|333 10 1 71
+Кукурузная крупа|кукурузн|337 8 1.2 71
+Нут|(^|\\s)нут|364 19 6 61
+Фасоль|фасол|330 21 2 55
+Горох|горох|300 20 2 50
+Ячневая крупа|ячнев|313 10 1.3 66`;
+DRY.split('\n').forEach(l=>{const p=l.split('|'),vals=p.pop().split(' ').map(Number),n=p.shift(),B=p.join('|');
+ GEN.push({n:n+' сухая',k:new RegExp('(?:'+B+')[^,]{0,15}?(?:сух|в сухом)|сух\\S*\\s+(?:'+B+')|(?:круп|хлопь)\\S*\\s+(?:'+B+')'),v:vals,u:{порция:70,ложка:15,стакан:180},d:'порция'})});
+const FD3=`Овсяные хлопья;овсян хлопь,хлопь овсян;366 12 6 60;порция=50,ложка=10
+Хлеб цельнозерновой;цельнозерн,зернов хлеб;245 9 3.5 43;ломтик=30
+Хлеб отрубной;отрубн;230 8 3 42;ломтик=30
+Булочка сдобная;сдобн,булочк;340 8 9 56;шт=70
+Плюшка;плюшк;370 8 11 60;шт=80
+Ватрушка;ватрушк;300 9 9 46;шт=80
+Пирожок с капустой;пирож\\S* с капуст;220 5 8 32;шт=80
+Пирожок с мясом;пирож\\S* с мяс;260 9 11 31;шт=80
+Пирожок сладкий;пирож\\S* с (повидл|джем|варень|яблок|вишн);280 5 8 47;шт=80
+Лепёшка;лепешк;270 8 3 52;шт=100
+Тортилья;тортиль;300 8 7 50;шт=60
+Пита;(^|\\s)пит(а|у|ы)(?=\\s|$);275 9 1.2 55;шт=60
+Сушки;сушк;340 11 1.5 70;шт=10
+Бублик;бублик;330 10 2 68;шт=80
+Крекер;крекер;440 9 13 70;шт=8
+Галеты;галет;390 10 10 67;шт=10
+Молочный шоколад;молочн шоколад;550 7 32 56;кусок=5,плитка=90
+Горький шоколад;горьк шоколад,черн шоколад;540 7 36 46;кусок=5,плитка=90
+Шоколадный батончик;шоколадн батончик,сникерс,марс,твикс,баунти;480 6 23 62;шт=50
+Батончик мюсли;батончик\\S* мюсли,злаков батончик;400 5 12 68;шт=25
+Ириска;ирис(?!ов)|ириск;400 3 8 80;шт=7
+Леденцы;леденц,карамел;380 0 0 95;шт=5
+Пастила;пастил;320 0.5 0 80;шт=25
+Козинак;козинак;510 15 30 45;шт=30
+Щербет;щербет;450 7 18 66;кусок=30
+Пахлава;пахлав;450 6 25 50;кусок=40
+Медовик;(торт\\S* )?медовик;400 5 18 55;кусок=100
+Наполеон;(торт\\S* )?наполеон;420 5 25 45;кусок=100
+Тирамису;тирамис;300 6 18 28;кусок=120
+Брауни;брауни;450 6 25 52;кусок=60
+Маффин;маффин,кекс;400 6 18 55;шт=80
+Овсяное печенье;овсян печень;440 6.5 16 69;шт=15
+Эскимо;эскимо;300 4 20 27;шт=70
+Фруктовый лёд;фруктов лед;100 0 0 25;шт=70
+Желе;желе;70 1.5 0 16;шт=120
+Пудинг;пудинг;130 3 4 21;шт=120
+Шоколадная паста;нутелл,шоколадн паст;540 6 31 58;ложка=15
+Банановые чипсы;банан\\S* чипс;520 2.3 34 58;горсть=30
+Сухофрукты;сухофрукт;280 2.5 0.5 70;горсть=30
+Молоко 1,5%;молок\\S* 1[.,]5;45 3 1.5 4.7;стакан=250
+Молоко 3,2%;молок\\S* 3[.,]2;60 2.9 3.2 4.7;стакан=250
+Обезжиренное молоко;обезжир молок;35 3.4 0.1 5;стакан=250
+Растительное молоко;овсян молок,растит молок,миндальн молок,соев молок,кокосов молок;45 1 1.5 7;стакан=250
+Кефир 1%;кефир\\S* 1(?![.,0-9]);40 3 1 4;стакан=250
+Обезжиренный творог;обезжир творог,творог\\S* 0;85 18 0.6 1.8;пачка=200,ложка=30
+Творог 2%;творог\\S* 2;103 18 2 3.3;пачка=200,ложка=30
+Творожная масса;творожн масс;340 7 23 27;ложка=30,пачка=200
+Зернёный творог;зерн творог,зернен;100 12 4 3;ложка=30,банка=200
+Творожок;творожок,даниссимо;140 7 5 17;шт=100
+Натуральный йогурт;натуральн йогурт;60 4 2.5 4;шт=140
+Фруктовый йогурт;фруктов йогурт,йогурт\\S* (с фрукт|клубн|персик|вишн);95 3 2.5 15;шт=125
+Скир;скир;65 11 0.2 4;шт=140
+Простокваша;простокваш;53 2.8 2.5 4;стакан=250
+Мацони;мацони;63 3 3.2 4;стакан=250
+Сыр российский;российск;360 23 29 0;ломтик=20
+Сыр гауда;гауд;356 25 27 2;ломтик=20
+Пармезан;пармезан;392 36 26 3;ложка=10
+Чеддер;чеддер;400 25 33 1;ломтик=20
+Маасдам;маасдам;350 24 28 0;ломтик=20
+Сулугуни;сулугун;290 20 24 0;кусок=30
+Рикотта;рикотт;174 11 13 3;ложка=30
+Камамбер;камамбер,(^|\\s)бри(?=\\s|$);300 20 24 0.5;кусок=30
+Сыр косичка;косичк;300 22 23 1;шт=40
+Тофу;тофу;76 8 4.8 1.9;порция=100
+Сливки 20%;сливк\\S* 2[0-5];205 2.8 20 3.7;ложка=15
+Сливки 33%;сливк\\S* 3[0-5];320 2.2 33 3;ложка=15
+Взбитые сливки;взбит;260 3 22 13;ложка=10
+Сухое молоко;сух молок;500 26 26 38;ложка=10
+Маргарин;маргарин,спред;700 0.3 78 1;чл=5
+Яичный белок;белок яйц,яичн белк,белк\\S* яиц;48 11 0 0.7;шт=33
+Желток;желток,желтк;352 16 31 1;шт=17
+Сырокопчёная колбаса;сырокопч;470 24 41 0;ломтик=8
+Ливерная колбаса;ливерн;326 14 29 2;ломтик=20
+Куриные сосиски;курин сосис,сосиск\\S* курин;220 12 18 2;шт=50
+Буженина;буженин;250 17 20 0;ломтик=20
+Карбонад;карбонад;150 20 8 0;ломтик=20
+Балык;балык;300 17 26 0;ломтик=15
+Грудинка копчёная;грудинк;500 9 50 0;ломтик=15
+Курица гриль;кур\\S* гриль,гриль кур;200 20 13 0;порция=200
+Шашлык из курицы;шашлык\\S* (из )?кур,кур\\S* шашлык;180 24 9 0;порция=200
+Люля-кебаб;люля,кебаб;250 16 19 4;шт=100
+Колбаски гриль;колбаск;300 14 26 2;шт=80
+Тушёнка;тушенк;220 15 17 0;ложка=30,банка=325
+Мясо;(^|\\s)мяс(о|а|ом)(?=\\s|$);260 25 18 0;порция=150
+Куриная котлета;курин котлет,котлет\\S* курин;190 18 10 7;шт=80
+Котлета по-киевски;киевск;300 17 20 12;шт=150
+Куриная отбивная;курин отбивн;200 22 10 6;шт=150
+Вареники с вишней;вареник\\S* с вишн;200 4 1 44;порция=200
+Вареники с творогом;вареник\\S* с творог;200 10 4 30;порция=200
+Блины с мясом;блин\\S* с мяс;230 11 11 22;шт=80
+Блины с творогом;блин\\S* с творог;200 10 8 22;шт=80
+Фаршированный перец;(перц\\S*|перец)\\s+фарширов|фарширов\\S*\\s+пер;130 7 7 10;шт=200
+Зразы;зраз;200 12 12 12;шт=100
+Печёночные оладьи;печеночн олад;170 14 8 10;шт=60
+Рыбные котлеты;рыбн котлет;150 13 7 9;шт=80
+Рыба в кляре;кляр;230 13 13 15;порция=150
+Рыбные палочки;рыбн палоч;220 12 11 18;шт=25
+Слабосолёная рыба;слабосол;200 22 12 0;ломтик=15
+Икра мойвы;икр\\S* мойв,мойв;300 10 28 2;ложка=15
+Горбуша консервированная;горбуш\\S* консерв,консерв\\S* горбуш;150 20 7 0;банка=250
+Зелёный борщ;зелен борщ,щавел;40 2 2 3;тарелка=300
+Грибной суп;грибн суп,суп\\S* грибн;35 1.5 1.5 4;тарелка=300
+Суп-пюре;крем.?суп,суп.?пюре;60 1.5 3.5 6;тарелка=300
+Суп с фрикадельками;фрикадел\\S* суп,суп\\S* с фрикадел;50 3 2.5 4;тарелка=300
+Молочный суп;молочн суп;80 3 3 10;тарелка=300
+Капустняк;капустняк;45 1.5 2.5 4;тарелка=300
+Бульон;бульон;20 2 1 0.5;тарелка=300
+Свекольник;свекольник,холодник;40 1.5 1.5 5;тарелка=300
+Плов с курицей;плов\\S* с кур;160 8 5 21;тарелка=250
+Макароны по-флотски;по.?флотск;210 10 9 22;тарелка=250
+Спагетти болоньезе;болонье;150 8 6 17;тарелка=300
+Карбонара;карбонар;220 9 11 21;тарелка=250
+Тушёная капуста;туш\\S* капуст,капуст\\S* туш,бигус;60 1.5 3 6;порция=200
+Картошка с мясом;карто\\S* с мяс;120 6 6 11;порция=250
+Запечённый картофель;запеч\\S* карто,карто\\S* запеч,карто\\S* в духовк;110 2.5 3 18;порция=200
+Картофель по-деревенски;деревенск;180 3 8 24;порция=150
+Галушки;галушк;180 5 3 34;порция=200
+Налистники;налистник;220 8 9 27;шт=70
+Лагман;лагман;120 6 4 15;тарелка=350
+Шурпа;шурп;80 5 5 4;тарелка=350
+Лобио;лобио;140 6 6 15;порция=200
+Долма;долм;160 8 10 10;шт=40
+Чахохбили;чахохбил;140 13 8 4;порция=250
+Азу;(^|\\s)азу(?=\\s|$);180 12 11 9;порция=250
+Ленивые вареники;ленив;180 12 5 22;порция=200
+Тыквенная каша;тыквен каш,каш\\S* тыкв;80 2 2.5 13;тарелка=250
+Шакшука;шакшук;110 6 7 5;порция=250
+Брускетта;брускет;220 6 9 28;шт=60
+Мимоза;мимоз;200 7 16 6;порция=150
+Салат из капусты;салат\\S* (из )?капуст,капуст\\S* салат,коулсло;60 1.3 4 5;порция=150
+Салат из свёклы;салат\\S* (из )?свекл,свекл\\S* с чеснок;120 1.5 8 10;порция=150
+Салат с тунцом;салат\\S* с тунц;120 10 7 4;порция=200
+Салат с курицей;салат\\S* с кур;140 11 9 4;порция=200
+Капрезе;капрезе;210 11 17 3;порция=150
+Корейская морковь;корейск морков,морков\\S* по.?корейск;130 1.2 10 8;ложка=30,порция=100
+Чизбургер;чизбургер;265 13 12 26;шт=120
+Гамбургер;гамбургер;250 12 9 30;шт=110
+Двойной бургер;двойн бургер,биг.?мак;250 13 13 20;шт=230
+Стрипсы;стрипс;270 17 15 16;шт=30
+Крылышки острые;остр крыл,крылышк;290 20 21 7;шт=35
+Ролл с курицей;твистер,ролл\\S* с кур,кур\\S* ролл;230 11 11 22;шт=200
+Шаурма с курицей;шаурм\\S* с кур,шаверм\\S* с кур;210 11 9 21;шт=350
+Корн-дог;корн.?дог;280 9 15 28;шт=100
+Пицца маргарита;маргарит;240 10 9 30;кусок=110
+Пицца пепперони;пепперони;290 12 13 30;кусок=120
+Пицца четыре сыра;пицц\\S* (4|четыре) сыр;300 13 14 30;кусок=120
+Ролл «Филадельфия»;ролл\\S* филадельф,филадельф\\S* ролл;170 7 6 22;шт=30
+Ролл «Калифорния»;калифорн;150 6 4 22;шт=30
+Рамен;рамен;100 5 4 11;тарелка=400
+Фалафель;фалафел;330 13 18 31;шт=20
+Буррито;буррито;210 9 8 25;шт=250
+Тако;(^|\\s)тако(?=\\s|$);230 10 12 20;шт=100
+Кесадилья;кесадил;270 12 13 26;шт=200
+Матча;матч\\S* латте,матча;50 2 2 6;стакан=300
+Горячий шоколад;горяч шоколад;90 3 3 13;чашка=250
+Кисель;кисел;55 0 0 13;стакан=250
+Узвар;узвар;40 0.2 0 10;стакан=250
+Лимонад;лимонад,спрайт,фант;40 0 0 10;банка=330,стакан=250
+Кола без сахара;кол\\S* (без сахар|зеро|лайт),пепси (лайт|макс);1 0 0 0;банка=330
+Нектар;нектар;55 0.3 0 13;стакан=250
+Вода;(^|\\s)вод(а|ы|у)(?=\\s|$),минералк;0 0 0 0;стакан=250
+Изотоник;изотоник;25 0 0 6;бутылка=500
+Гейнер;гейнер;380 20 4 66;порция=60
+Томатный сок;томатн сок;20 1 0.1 3.5;стакан=250
+Тёмное пиво;темн пив;50 0.4 0 5;бутылка=500
+Безалкогольное пиво;безалкогольн;30 0.3 0 6;бутылка=500
+Красное вино;красн вин;85 0 0 2.6;бокал=150
+Белое вино;бел\\S* вин;82 0 0 2.6;бокал=150
+Полусладкое вино;полусладк;100 0 0 5;бокал=150
+Шампанское;шампанск,игрист,просекко;90 0.2 0 5;бокал=150
+Ром;(^|\\s)ром(а|ом)?(?=\\s|$);230 0 0 0;рюмка=50
+Текила;текил;230 0 0 0;рюмка=50
+Джин;(^|\\s)джин(а|ом)?(?=\\s|$);260 0 0 0;рюмка=50
+Ликёр;ликер;320 0 0 35;рюмка=50
+Мартини;мартини,вермут;150 0 0 14;бокал=100
+Мохито;мохито;100 0 0 12;стакан=300
+Джин-тоник;тоник;80 0 0 8;стакан=300
+Глинтвейн;глинтвейн;150 0 0 15;стакан=250
+Медовуха;медовух;80 0 0 10;стакан=250
+Самогон;самогон;235 0 0 0;рюмка=50
+Соус тартар;тартар;450 1 47 4;ложка=15
+Соус барбекю;барбекю;150 1 0.5 35;ложка=15
+Сырный соус;сырн соус;250 4 23 6;ложка=15
+Соус терияки;терияк;90 6 0 16;ложка=15
+Соус цезарь;соус\\S* цезар;420 2 43 4;ложка=15
+Сладкий чили;чили;200 0.5 0.2 50;ложка=15
+Ткемали;ткемали;80 0.5 0.2 18;ложка=15
+Томатная паста;томатн паст;100 5 0.5 19;ложка=20
+Лёгкий майонез;легк майонез,майонез\\S* (легк|лайт|30);300 0.5 30 7;ложка=15
+Гуакамоле;гуакамоле;160 2 15 8;ложка=30
+Тахини;тахин;600 17 54 20;ложка=15
+Инжир;инжир;74 0.8 0.3 19;шт=50
+Манго;манго;60 0.8 0.4 15;шт=200
+Помело;помело;38 0.8 0 9.6;порция=200
+Лайм;лайм;30 0.7 0.2 10;шт=60
+Айва;айв;57 0.4 0.1 15;шт=200
+Кокос;кокос(?!ов\\S* молок);354 3.3 33 15;кусок=40
+Фейхоа;фейхоа;55 1 0.6 13;шт=40
+Маракуйя;маракуй;97 2.2 0.7 23;шт=30
+Личи;личи;66 0.8 0.4 17;шт=10
+Печёное яблоко;печен\\S* яблок,яблок\\S* (печен|запеч);66 0.4 0.3 17;шт=180
+Яблочное пюре;яблочн пюре;45 0.3 0.1 11;банка=100
+Смородина;смородин;44 1 0.4 10;стакан=130
+Крыжовник;крыжовн;44 0.9 0.6 10;стакан=150
+Ежевика;ежевик;43 1.4 0.5 10;стакан=150
+Клюква;клюкв;46 0.5 0.1 12;горсть=30
+Брусника;брусник;46 0.7 0.5 10;горсть=30
+Облепиха;облепих;82 1.2 5.4 5.7;горсть=30
+Помидоры черри;(помид\\S*\\s+|томат\\S*\\s+)?черри;18 0.9 0.2 3.9;шт=15
+Цветная капуста;цветн капуст;30 2.5 0.3 5;порция=150
+Брюссельская капуста;брюссельск;43 3.4 0.3 9;порция=150
+Пекинская капуста;пекинск;16 1.2 0.2 3.2;порция=100
+Морская капуста;морск капуст;25 0.9 0.2 3;порция=100
+Стручковая фасоль;стручков;31 2 0.2 7;порция=150
+Сельдерей;сельдер;16 0.7 0.2 3;шт=40
+Спаржа;спарж;20 2.2 0.1 3.9;порция=100
+Редька;редьк;36 1.4 0 7;порция=100
+Дайкон;дайкон;18 0.6 0.1 4;порция=100
+Батат;батат;86 1.6 0.1 20;шт=150
+Зелень;(^|\\s)зелен(ь|и)(?=\\s|$),укроп,петрушк,кинз;40 3 0.5 6;пучок=20
+Зелёный лук;зелен лук;20 1.3 0 4;пучок=20
+Маринованные грибы;маринов гриб,гриб\\S* маринов;25 2 1 1.5;порция=100
+Солёные огурцы;солен огур,огур\\S* солен,малосол,маринов огур;12 0.5 0.1 2;шт=60
+Солёные помидоры;солен помид;15 1 0.1 3;шт=80
+Кукуруза в початке;початок,почат;96 3.4 1.5 21;шт=200
+Кабачковая икра;кабачков икр;90 1.2 7 7;ложка=30
+Баклажанная икра;баклажан\\S* икр;150 1.7 13 5;ложка=30
+Лечо;лечо;60 1.5 3 7;ложка=30
+Овощи гриль;овощ\\S* гриль,гриль овощ;60 1.5 3.5 6;порция=150
+Фасоль консервированная;фасол\\S* (консерв|в томат);100 6 0.5 15;ложка=30,банка=400
+Нут варёный;(^|\\s)нут(а|ом)?(?=\\s|$);164 9 2.6 27;порция=150
+Рис бурый;бур\\S* рис|рис\\S* бур;112 2.6 0.9 23;порция=200
+Гороховая каша;горохов каш;118 8 0.4 21;порция=200
+Миндаль;миндал;579 21 50 22;горсть=30
+Кешью;кешью;553 18 44 30;горсть=30
+Грецкий орех;грецк;654 15 65 14;горсть=30,шт=5
+Фундук;фундук;628 15 61 17;горсть=30
+Кедровые орехи;кедров;673 14 68 13;горсть=20
+Бразильский орех;бразильск;656 14 66 12;шт=5
+Тыквенные семечки;тыквен семеч,семечк\\S* тыкв;560 30 49 11;горсть=30
+Семена чиа;чиа;486 17 31 42;ложка=12
+Семена льна;(^|\\s)льн;534 18 42 29;ложка=10
+Кунжут;кунжут;573 18 50 23;ложка=10
+Шоколадные шарики;шоколадн шарик,несквик;390 8 3 80;порция=30
+Каша быстрого приготовления;быстр каш,каш\\S* в пакетик;360 10 6 66;пакет=40`;
+const FD3L=[];
+FD3.split('\n').forEach(l=>{const [n,al,vv,us,d]=l.split(';');const u={};us.split(',').forEach(x=>{const [a,b]=x.split('=');u[a]=+b});
+ const k=new RegExp(al.split(',').map(a=>/[\\(|?\[]/.test(a)?a:a.split(' ').join('\\S*\\s+')).join('|'));
+ const f={n,k,v:vv.split(' ').map(Number),u,d:d||Object.keys(u)[0]};if(u.порция>=100)f.s=Math.round(u.порция*0.75);FD3L.push(f)});
+FD.unshift(...GEN,...FD3L);
+PLAIN.forEach(p=>{if(!FD.some(f=>f.n===p.n))FD.push(p)});
+
 const NUMW={один:1,одна:1,одно:1,одну:1,два:2,две:2,три:3,четыре:4,пять:5,шесть:6,семь:7,восемь:8,девять:9,десять:10,пол:0.5,половина:0.5,половинка:0.5,полтора:1.5,полторы:1.5,пара:2,пару:2,двух:2,трех:3,четырех:4,пяти:5,шести:6};
-const UNITS=[[/^(г|гр|грамм\S*)$/,'г'],[/^кг$/,'кг'],[/^мл$/,'мл'],[/^(л|литр\S*)$/,'л'],[/^шт\S*$/,'шт'],[/^ч\.?л\.?$/,'чл'],[/^(ст\.?л\.?|ложк\S*|ложек)$/,'ложка'],[/^стакан\S*$/,'стакан'],[/^тарелк\S*$/,'тарелка'],[/^порци\S*$/,'порция'],[/^(кус\S*)$/,'кусок'],[/^ломт\S*$/,'ломтик'],[/^(чашк\S*|кружк\S*|чашек|кружек)$/,'чашка'],[/^банк\S*$/,'банка'],[/^бутыл\S*$/,'бутылка'],[/^пач\S*$/,'пачка'],[/^горст\S*$/,'горсть'],[/^плит\S*$/,'плитка'],[/^лист\S*$/,'лист'],[/^долек|^дольк\S*$/,'долька'],[/^бокал\S*$/,'бокал'],[/^рюм\S*$/,'рюмка'],[/^зубч\S*$/,'зубчик'],[/^шарик\S*$/,'шарик']];
+const UNITS=[[/^(г|гр|грамм\S*)$/,'г'],[/^кг$/,'кг'],[/^мл$/,'мл'],[/^(л|литр\S*)$/,'л'],[/^шт\S*$/,'шт'],[/^ч\.?л\.?$/,'чл'],[/^(ст\.?л\.?|ложк\S*|ложек)$/,'ложка'],[/^стакан\S*$/,'стакан'],[/^тарелк\S*$/,'тарелка'],[/^порци\S*$/,'порция'],[/^(кус\S*)$/,'кусок'],[/^ломт\S*$/,'ломтик'],[/^(чашк\S*|кружк\S*|чашек|кружек)$/,'чашка'],[/^банк\S*$/,'банка'],[/^бутыл\S*$/,'бутылка'],[/^пач\S*$/,'пачка'],[/^горст\S*$/,'горсть'],[/^плит\S*$/,'плитка'],[/^лист\S*$/,'лист'],[/^долек|^дольк\S*$/,'долька'],[/^бокал\S*$/,'бокал'],[/^рюм\S*$/,'рюмка'],[/^зубч\S*$/,'зубчик'],[/^шарик\S*$/,'шарик'],[/^пакет\S*$/,'пакет'],[/^пуч\S*$/,'пучок']];
 const fnorm=s=>String(s||'').toLowerCase().replace(/ё/g,'е').replace(/[«»"()!?]/g,' ').replace(/\s+/g,' ').trim();
 const fv=(f,g)=>({n:f.n,g:Math.round(g),v:f.v});
 function findFoods(t){
  const hits=[];
  FD.forEach((f,i)=>{const re=new RegExp(f.k.source,'g');let m;while((m=re.exec(t))){const a=m.index,b=a+m[0].length;if(!hits.some(h=>(a<h.b&&b>h.a)||h.f===f))hits.push({f,a,b});if(!m[0].length)re.lastIndex++}});
- return hits.sort((x,y)=>x.a-y.a);
+ hits.sort((x,y)=>x.a-y.a);
+ const GENERIC=new Set(['Сыр твёрдый','Пицца','Салат овощной с маслом','Суп','Рыба белая','Мясо','Курица','Хлеб белый','Колбаса варёная','Йогурт питьевой','Молоко','Сок','Пиво','Вино','Кофе чёрный','Шоколад','Печенье','Орехи','Творог 5%','Кефир','Сливки','Капуста','Картошка варёная','Овощи тушёные','Грибы','Икра красная','Чай']);
+ return hits.filter((h,i)=>!(GENERIC.has(h.f.n)&&[hits[i-1],hits[i+1]].some(o=>{if(!o||GENERIC.has(o.f.n))return false;const g=o.a>=h.b?t.slice(h.b,o.a):h.a>=o.b?t.slice(o.b,h.a):null;return g!=null&&g.length<14&&/^\S*\s?$/.test(g)})));
 }
 function parsePart(raw){
  let t=fnorm(raw).replace(/^(съел|съела|выпил|выпила|поел|поела|ел|пил)\s+/,'');if(!t)return[];
@@ -1464,7 +1904,7 @@ function parsePart(raw){
  if(m){q=parseFloat(m[1].replace(',','.'));if(m[2])unit=UNITS.find(u=>u[0].test(m[2]))[1];w.shift()}else if(NUMW[w[0]]!=null){q=NUMW[w[0]];w.shift()}
  if(!unit&&w.length){const u=UNITS.find(u=>u[0].test(w[0]));if(u){unit=u[1];w.shift()}}
  // «гречка 200 г», «пицца 2 куска»
- if(q==null)for(let i=0;i<w.length;i++){const mm=w[i].match(/^(\d+(?:[.,]\d+)?)(г|гр|кг|мл|л)?$/);const val=mm?parseFloat(mm[1].replace(',','.')):NUMW[w[i]];if(val==null||(w[i-1]==='из'))continue;q=val;if(mm&&mm[2])unit=UNITS.find(u=>u[0].test(mm[2]))[1];w.splice(i,1);if(!unit&&w[i]){const u=UNITS.find(u=>u[0].test(w[i]));if(u){unit=u[1];w.splice(i,1)}}break}
+ if(q==null)for(let i=0;i<w.length;i++){const mm=w[i].match(/^(\d+(?:[.,]\d+)?)(г|гр|кг|мл|л)?$/);const val=mm?parseFloat(mm[1].replace(',','.')):NUMW[w[i]];if(val==null||w[i-1]==='из'||w[i-1]==='на')continue;q=val;if(mm&&mm[2])unit=UNITS.find(u=>u[0].test(mm[2]))[1];w.splice(i,1);if(!unit&&w[i]){const u=UNITS.find(u=>u[0].test(w[i]));if(u){unit=u[1];w.splice(i,1)}}break}
  const rest=w.join(' '),n=q??1;
  const gramsOf=(f,un,k)=>un==='г'||un==='мл'?k:un==='кг'||un==='л'?k*1000:k*(f.u[un]||f.u[f.d]||100);
  if(/бутер|сэндвич|сендвич|тост/.test(rest)){
@@ -1529,8 +1969,8 @@ function renderFood(){
  const L=2*Math.PI*42,fr=Math.min(1,K/goal);
  let h='<div class="top"><div><h1>Еда</h1><p>'+esc(isT?'Сегодня':fmtDate(d))+'</p></div><div class="dnav"><button data-fd="-1" aria-label="Предыдущий день">‹</button><button data-fd="1" aria-label="Следующий день"'+(isT?' disabled':'')+'>›</button></div></div>';
  h+='<div class="rings eat"><svg viewBox="0 0 104 104" aria-hidden="true"><circle class="tr c1" cx="52" cy="52" r="42" stroke-width="14"/>'+(fr>0?'<circle class="c1" cx="52" cy="52" r="42" stroke-width="14" stroke-dasharray="'+(L*fr).toFixed(1)+' '+L.toFixed(1)+'" transform="rotate(-90 52 52)"/>':'')+'</svg><div class="rl"><div><span>Калории</span><b class="c1">'+K+'<small>/'+goal+'</small></b></div>'
- +'<div class="m3"><span><b class="c2">'+P+'</b>белки</span><span><b class="c3">'+F+'</b>жиры</span><span><b class="c4">'+C+'</b>углев.</span></div>'
- +(S.goalEd?'<div class="gedit"><input id="goalin" inputmode="numeric" value="'+goal+'" aria-label="Цель, ккал в день"><button class="primary" data-goalsave>OK</button></div>':'<button class="lnk" data-goal>'+(K<goal?'Осталось '+(goal-K)+' ккал':'Цель на день выполнена')+'. Цель</button>')+'</div></div>';
+ +'<div class="m3"><span><b class="c2">'+P+(norm()?'<small>/'+norm().p+'</small>':'')+'</b>белки</span><span><b class="c3">'+F+'</b>жиры</span><span><b class="c4">'+C+'</b>углев.</span></div>'
+ +(S.goalEd?'<div class="gedit"><input id="goalin" inputmode="numeric" value="'+goal+'" aria-label="Цель, ккал в день"><button class="primary" data-goalsave>OK</button></div>':'<button class="lnk" data-goal>'+(K<goal?'Осталось '+(goal-K)+' ккал':'Цель на день выполнена')+'. Цель</button>')+(norm()&&Math.abs(norm().kcal-goal)>=50&&!S.goalEd?'<button class="lnk" data-usecalc>По твоей цели выходит '+norm().kcal+' ккал. Поставить</button>':'')+'</div></div>';
  h+='<div class="meals">'+MEALS.map(([k,l])=>'<button data-meal="'+k+'" aria-pressed="'+(S.meal===k)+'">'+l+'</button>').join('')+'</div>';
  h+='<form id="fform"><input id="ftxt" enterkeyhint="done" autocomplete="off" placeholder="Что съел? Например: рис с курицей" aria-label="Что съел" value="'+esc(S.ftxt||'')+'"></form><div id="fresw">'+resHtml()+'</div>';
  const rc=recent();S.recent=rc;
@@ -1571,6 +2011,7 @@ $('#cal')?.addEventListener('click',e=>{
  if(b.dataset.rep){const x=S.recent[+b.dataset.rep];if(x){addEntry(x.t,clone(x.items));renderFood()}return}
  if(b.dataset.fd){const dd=dParse(fday());dd.setDate(dd.getDate()+(+b.dataset.fd));const n=ymd(dd);S.fday=n>=today()?null:n;renderFood();return}
  if(b.dataset.day){S.fday=b.dataset.day===today()?null:b.dataset.day;renderFood();toTop();return}
+ if(b.dataset.usecalc!==undefined){const nm=norm();if(nm){put('tpl','_eat',Object.assign({},EAT(),{goal:nm.kcal}));renderFood();toast('Цель: '+nm.kcal+' ккал')}return}
  if(b.dataset.goal!==undefined){S.goalEd=true;renderFood();$('#goalin')?.focus();return}
  if(b.dataset.goalsave!==undefined){const g=Math.round(num($('#goalin').value)||0);if(g>=800&&g<=6000)put('tpl','_eat',Object.assign({},EAT(),{goal:g}));S.goalEd=false;renderFood();return}
  if(b.dataset.fdel){if(b.dataset.sure){const d=fday(),doc=fdoc(d);put('tpl','_food-'+d,{date:d,entries:(doc.entries||[]).filter(x=>x.id!==b.dataset.fdel)});renderFood();return}b.dataset.sure=1;b.textContent='Удалить?';b.classList.add('danger');return}
