@@ -8,6 +8,11 @@
 <title>Дневник зала</title>
 <meta name="claude:search" content="Дневник тренировок в зале для телефона: умный план по группам мышц, тренировки А и Б чередуют основные упражнения и вариации, веса подбираются сами по итогам прошлой тренировки и оценке «легко, нормально, тяжело», с лёгкими неделями для восстановления. Кольца показывают тренировки недели, подходы и рост веса. Есть вкладка еды: блюдо пишется фразой вроде «рис с курицей», страница считает калории, белки, жиры и углеводы по приёмам пищи, с целью на день и графиком за неделю. Есть таймер отдыха, схемы упражнений, история и графики. Похоже на логгеры вроде Strong или Hevy, в стиле iOS с красным акцентом.">
 <meta name="apple-mobile-web-app-title" content="Зал">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--ink:light-dark(#000,#fff);--mut:light-dark(#6e6e73,#98989d);--line:light-dark(rgba(60,60,67,.16),rgba(84,84,88,.55));--red:light-dark(#ff3b30,#ff453a);--redt:light-dark(rgba(255,59,48,.12),rgba(255,69,58,.2));--ok:light-dark(#248a3d,#30d158);--okt:light-dark(rgba(52,199,89,.14),rgba(48,209,88,.18));--soft:light-dark(rgba(118,118,128,.12),rgba(118,118,128,.24));--hint:light-dark(#fff3d6,#3a2e0e);--hintk:light-dark(#8a5300,#ffd479);--glass:light-dark(rgba(255,255,255,.62),rgba(44,44,46,.55));--gline:light-dark(rgba(255,255,255,.8),rgba(255,255,255,.12));--glass2:light-dark(rgba(242,242,247,.92),rgba(28,28,30,.9));--yel:#ffcc00}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -317,6 +322,64 @@ body.kb nav,body.kb #rest{display:none}
 .prr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;border-top:.5px solid var(--line);padding:8px 0;font-size:15px}
 .prr small{display:block;color:var(--mut);font-size:13px}
 .prr b{font-size:18px;font-variant-numeric:tabular-nums;color:var(--amb)}
+/* ---------- минимализм: один акцент, без теней, свечений и стекла ---------- */
+:root{--ok:var(--ink);--okt:var(--soft);--grn:var(--red);--blue:var(--red);--amb:var(--red);--hint:var(--soft);--hintk:var(--ink);--redt:light-dark(rgba(255,59,48,.08),rgba(255,69,58,.14))}
+body{background:var(--bg)!important}
+*{box-shadow:none!important;text-shadow:none!important;animation:none!important}
+input,select,textarea{border:.5px solid var(--line)}
+button{transition:opacity .12s}button:active{transform:none;opacity:.6}
+nav,#rest,.toast,#undo,#more-seg{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none;border:.5px solid var(--line)}
+#sheetc{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}
+nav button[aria-current=true]{background:transparent;color:var(--red)}
+main{padding:0 20px}
+.top{padding:26px 2px 6px}
+.top h1{font-size:clamp(28px,7.5vw,32px);font-weight:700}
+.top .big{color:var(--mut);font-weight:600}
+h2{font-size:28px;margin:26px 2px 16px}
+.sub{margin:0 2px 8px;font-size:15px;color:var(--mut);line-height:1.4}
+.smart{background:transparent;padding:0;margin:0 0 18px}
+.lnk.in{display:inline;min-height:0;font-size:15px;padding:0;font-weight:600}
+.tune{margin:6px 0 0}
+.tune>summary{list-style:none;cursor:pointer;min-height:40px;display:flex;align-items:center;font-size:15px;color:var(--red);font-weight:500;padding:0 2px}
+.tune>summary::-webkit-details-marker{display:none}
+.tune[open]>summary{color:var(--mut)}
+.tune.more{margin:18px 0 6px}
+.tune .plans{margin:4px -20px 4px;padding:2px 20px}
+.ex{margin-bottom:12px;border-radius:16px}
+.ex.open{padding:0 16px 16px}
+.exrow{min-height:64px;padding:12px 16px}
+.ex.open .exrow .nm{font-size:20px;font-weight:600}
+.st.full{background:var(--ink);color:var(--bg)}
+.tools{gap:4px;margin:0 0 8px}
+.tools button{background:transparent;color:var(--red);font-weight:500;min-height:36px;flex:none;padding:0 10px 0 0}
+.tools button[aria-pressed=true]{background:transparent;color:var(--ink)}
+.chip{display:block;background:transparent;color:var(--ink);padding:0;margin:4px 2px 2px;font-weight:500;font-size:15px;border-radius:0}
+.last{margin:4px 2px}
+.dchip{background:var(--soft);color:var(--ink)}
+.dchip.pr{background:var(--soft);color:var(--red)}
+.dchip.sel{background:var(--ink);color:var(--bg)}
+.wed{background:var(--bg);margin-top:10px}
+.wed.editing{outline:2px solid var(--red);outline-offset:-2px}
+.stp button{background:var(--soft)}
+.stp input{font-weight:700}
+.rec{font-weight:600}
+.need{outline:2px solid var(--red)!important;outline-offset:-2px}
+.addex button,.smr button,.fg button{background:var(--soft);color:var(--ink)}
+.seg button[aria-pressed=true],.meals button[aria-pressed=true]{background:var(--card)}
+.note{background:var(--soft);color:var(--ink)}
+.card{padding:16px 18px;margin-bottom:16px}
+.rings circle{stroke:var(--red)!important}.rings .c2{opacity:.6}.rings .c3{opacity:.35}.rings .tr{opacity:.12!important}
+.rl b,.m3 b,.fm b,.fbig b,.gnow b,.stats b{font-weight:700;color:var(--ink)}
+.fbig b{font-size:44px;color:var(--ink)}
+.c1,.c2,.c3,.c4{color:var(--ink)}
+.rate button b{color:var(--ink)!important}
+.prb{background:var(--red)}
+.prr b{color:var(--ink)}
+.wk7 em{background:var(--mut);opacity:.4}.wk7 em.over{background:var(--red);opacity:.7}.wk7 button.sel em{background:var(--red);opacity:1}
+.wch polyline{stroke:var(--red)}.wch circle{fill:var(--red)}.wch .gl2{stroke:var(--mut)}
+.wd.dn b{background:var(--ink);color:var(--bg)}
+.chev{transition:none}
+.week{margin-bottom:12px}
 </style>
 </head>
 <body>
@@ -730,7 +793,9 @@ const fmtW=n=>n==null?'':String(Math.round(n*100)/100).replace('.',',');
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const key=s=>String(s||'').trim().toLowerCase();
-const stepFor=name=>/гантел/i.test(name)?2:2.5;
+const ISO=/мах|сведени|разгибани[ея] рук|сгибани[ея] рук|молотк|концентрир|скотт|разводк|тяга к лицу|подъём (гантел|блин)|французск|трицепс/i;
+const stepFor=name=>{const db=/гантел/i.test(name),iso=ISO.test(name);return db?(iso?1:2):(iso?1.25:2.5)};
+const stepOf=it=>{const s=num(it.step),a=stepFor(it.name);return s&&s<a?s:a};
 
 // Группы аналогов: внутри группы упражнения взаимозаменяемы по целевой мышце.
 // Ноги только лёгкие: без тяжёлых приседаний и становой тяги.
@@ -821,21 +886,41 @@ function sessionsFor(name,exclude){
   for(const it of cw.items||[]){if(key(it.name)!==key(name))continue;const sets=doneSets(it);if(sets.length)out.push({date:w.date,t:w.startedAt||0,it,sets,feel:cw.feel,deload:!!cw.deload})}}
  return out.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.t-b.t);
 }
+// Мягкий вход: первые 2 недели в приложении или 2 недели после перерыва от 3 недель.
+function softInfo(){
+ const ds=[...new Set(finished().map(w=>w.date))].sort(),t=today(),days=(x,y)=>Math.round((dParse(y)-dParse(x))/864e5);
+ if(!ds.length)return{on:true,first:true};
+ const lg=days(ds[ds.length-1],t);if(lg>=21)return{on:true,gapFrom:ds[ds.length-1],gap:lg,why:'после перерыва '+Math.round(lg/7)+' нед.'};
+ if(days(ds[0],t)<14)return{on:true,why:'первые 2 недели'};
+ for(let i=ds.length-1;i>0;i--){const g=days(ds[i-1],ds[i]);if(g>=21){if(days(ds[i],t)<14)return{on:true,gapFrom:ds[i-1],gap:g,why:'после перерыва '+Math.round(g/7)+' нед.'};break}}
+ return{on:false};
+}
+// Нового упражнения ещё не было: оценка по родственному из той же группы мышц.
+function relEst(it,exclude){
+ const pi=poolOf(it.name);if(pi<0)return null;let best=null;
+ for(const n of POOLS[pi]){if(key(n)===key(it.name))continue;const ss=sessionsFor(n,exclude).filter(x=>!x.deload);if(!ss.length)continue;const l=ss[ss.length-1],top=Math.max(...l.sets.map(s=>num(s.w)||0));if(top>0&&(!best||l.date>best.date))best={n,date:l.date,top}}
+ if(!best)return null;
+ const ea=equip(best.n),eb=equip(it.name),k=ea===eb?0.8:eb==='free'?0.35:ea==='free'?2:0.8,step=stepOf(it);
+ return{w:Math.max(step,Math.floor(best.top*k/step+1e-9)*step),from:best.n,top:best.top};
+}
 function advise(it,exclude){
  const all=sessionsFor(it.name,exclude),nd=all.filter(x=>!x.deload),ss=nd.length?nd:all,last=ss[ss.length-1],prev=ss[ss.length-2];
  if(it.kind==='t'){const l=all[all.length-1];if(!l)return{w:it.repMax||20,text:'Цель: '+(it.repMax||20)+' мин бодрым шагом'};const m=num(l.sets[0].w);return{w:m,text:'В прошлый раз '+fmtW(m)+' мин'}}
- if(!last)return{w:null,text:finished().length<6?'Первый раз: бери примерно половину прежнего веса, 2–3 повтора оставь в запасе':'Новенькое! Подбери вес, чтобы 2–3 повтора оставались в запасе'};
- const step=num(it.step)||2.5,ws=last.sets.map(s=>num(s.w)||0),top=Math.max(...ws),rs=v=>Math.round(v/step)*step;
+ const step=stepOf(it),rs=v=>Math.round(v/step)*step,rd=v=>Math.floor(v/step+1e-9)*step,sf=softInfo();
+ if(!last){const r=relEst(it,exclude);if(r)return{w:r.w,est:true,text:'Тут ещё нет истории. На «'+r.from+'» было '+fmtW(r.top)+' кг, поэтому начни с '+fmtW(r.w)+' кг и проверь первым подходом'};
+  return{w:null,text:finished().length<6?'Первый раз: бери примерно половину прежнего веса, 2–3 повтора оставь в запасе':'Новенькое! Подбери вес, чтобы 2–3 повтора оставались в запасе'}}
+ const ws=last.sets.map(s=>num(s.w)||0),top=Math.max(...ws);
  if(it.dl&&top>0){let w=rs(top*0.9);if(w>=top)w=top-step;w=Math.max(0,w);return{w,text:'Лёгкая неделя: '+fmtW(w)+' кг вместо '+fmtW(top)+'. Отдыхаем с умом, без отказа'}}
+ if(sf.gapFrom&&last.date<=sf.gapFrom&&top>0){const k=sf.gap>=56?0.7:0.8,w=Math.max(step,rd(top*k));return{w,text:'Был перерыв '+Math.round(sf.gap/7)+' нед., начинаем мягко: '+fmtW(w)+' кг вместо '+fmtW(top)+' (около '+Math.round(k*100)+'%)'}}
  const isLow=x=>x.sets.some(s=>num(s.r)<it.repMin),f=last.feel;
  if(last.sets.length>=(it.n||1)&&ws.every(w=>w===top)&&last.sets.every(s=>num(s.r)>=it.repMax)){
   if(f==='hard'||it.tired)return{w:top,text:(it.tired?'Сегодня бережём силы':'Повторы есть, но было тяжко')+': ещё раз '+fmtW(top)+' кг'};
-  const inc=f==='easy'?Math.max(step,rs(top*0.1)):step;
-  return{w:top+inc,up:true,text:(f==='easy'?'Было легко, ускоряемся: ':'Все подходы по '+it.repMax+'+, красавчик: ')+'добавь '+fmtW(inc)+' кг, '+fmtW(top+inc)+' кг'};
+  const fast=f==='easy'&&!sf.on,inc=fast?Math.max(step,rs(top*0.1)):step,w=Math.round((top+inc)*100)/100;
+  return{w,up:true,text:(fast?'Было легко, ускоряемся: ':'В прошлый раз все подходы по '+it.repMax+'+: ')+'+'+fmtW(inc)+' кг, сегодня '+fmtW(w)+' кг'+(sf.on&&f==='easy'?'. Пока мягкий вход, прибавляю по одному шагу':'')};
  }
- if(isLow(last)&&prev&&isLow(prev)&&Math.max(...prev.sets.map(s=>num(s.w)||0))===top&&top>0){const d=Math.max(step,rs(top*0.1));return{w:top-d,text:'Два раза подряд не дотянул до '+it.repMin+'. Сбавим до '+fmtW(top-d)+' кг'}}
- if(isLow(last))return{w:top,text:'Пока держим '+fmtW(top)+' кг: в прошлый раз не хватило до '+it.repMin+' повторов'};
- return{w:top,text:'Держим '+fmtW(top)+' кг и добиваем до '+it.repMax+' повторов'};
+ if(isLow(last)&&prev&&isLow(prev)&&Math.max(...prev.sets.map(s=>num(s.w)||0))===top&&top>0){const d=Math.max(step,rs(top*0.1));return{w:Math.round((top-d)*100)/100,text:'Два раза подряд не дотянул до '+it.repMin+' повторов. Сбавим до '+fmtW(top-d)+' кг'}}
+ if(isLow(last))return{w:top,text:'Держим '+fmtW(top)+' кг: в прошлый раз не хватило до '+it.repMin+' повторов'};
+ return{w:top,text:'Держим '+fmtW(top)+' кг и добиваем до '+it.repMax+' повторов во всех подходах, потом прибавлю'};
 }
 function lastText(it,exclude){
  const ss=sessionsFor(it.name,exclude),l=ss[ss.length-1];if(!l)return'';
@@ -886,7 +971,7 @@ function makeDraft(t){
  const tid=t?t.id:null;if(!S.dopt||S.dopt.tid!==tid||S.dopt.day!==today())S.dopt={tid,day:today(),forceA:false,revert:[],feel:'ok',time:0};
  const p=planFor(t,S.dopt);
  S.cur={id:rid(),draft:true,date:today(),templateId:tid,templateName:t?t.name:'Свободная тренировка',tnote:t?t.note||'':'',note:'',startedAt:null,finishedAt:null,items:t?p.items:[]};
- if(t){S.cur.ab=p.ab;S.cur.sig=sigOf(p);S.cur.pre={feel:S.dopt.feel,time:S.dopt.time};S.cur.plan={est:p.est,wave:p.wave,cut:p.cut};if(p.dl){S.cur.deload=true;S.cur.dlWhy=p.dl.why}}
+ if(t){S.cur.ab=p.ab;S.cur.sig=sigOf(p);S.cur.pre={feel:S.dopt.feel,time:S.dopt.time};S.cur.plan={est:p.est,wave:p.wave,cut:p.cut,bal:p.bal||null,soft:p.soft||''};if(p.dl){S.cur.deload=true;S.cur.dlWhy=p.dl.why}}
  S.open=0;S.how=null;S.alt=null;
 }
 function startFrom(t){
@@ -915,7 +1000,7 @@ function exHtml(it,i){
   +'<div class="tools"><button data-act="how" aria-pressed="'+(S.how===i)+'">Как делать</button><button data-act="sheet">Заменить</button><button data-act="exdel" aria-label="Убрать упражнение">Убрать</button></div>'
  +(S.how===i?howHtml(it.name):'')
  +'<div class="chip">'+esc(a.text)+'</div>'+(lt?'<div class="last">'+esc(lt)+'</div>':'')
- +(ds.length?'<div class="done">'+(()=>{const pf=t?[]:prMarks(it,c.id,ds);return ds.map((s,j)=>'<button class="dchip'+(pf[j]?' pr':'')+(S.chip&&S.chip.i===i&&S.chip.j===j?' sel':'')+'" data-dj="'+j+'">'+(t?esc(s.w)+' мин':(j+1)+' · '+esc(s.w)+'×'+esc(s.r)+(pf[j]?' 🏆':''))+'</button>').join('')})()+'</div>':'')
+ +(ds.length?'<div class="done">'+(()=>{const pf=t?[]:prMarks(it,c.id,ds);return ds.map((s,j)=>'<button class="dchip'+(pf[j]?' pr':'')+(S.chip&&S.chip.i===i&&S.chip.j===j?' sel':'')+'" data-dj="'+j+'">'+(t?esc(s.w)+' мин':(j+1)+' · '+esc(s.w)+'×'+esc(s.r)+(pf[j]?' · рекорд':''))+'</button>').join('')})()+'</div>':'')
  +(S.chip&&S.chip.i===i&&ds[S.chip.j]?'<div class="chipact"><button data-ca="edit">Изменить</button><button data-ca="del" class="danger">Удалить</button><button data-ca="x" class="ghost">Отмена</button></div>':'')
  +'<div class="wed'+(ES?' editing':'')+'"><p class="lbl">'+(ES?'Правка подхода '+(S.editSet.j+1):t?'Сколько минут':'Подход '+k+(k>it.n?' (сверх плана)':' из '+it.n))+'</p>'
  +'<div class="stp"><span class="u">'+(t?'мин':'кг')+'</span><button data-st="w" data-d="-1" aria-label="Меньше">−</button><input id="edw" inputmode="decimal" value="'+esc(ed.w)+'" aria-label="'+(t?'Минуты':'Вес, кг')+'"><button data-st="w" data-d="1" aria-label="Больше">+</button></div>'
@@ -1038,19 +1123,38 @@ function planFor(t,opt){
   x.slot=pi;x.rot={from:it.name,kind,why};return x;
  });
  if(out.dl)out.items.forEach(x=>{if(x.kind!=='t'){x.dl=true;if(x.n>=3)x.n--}});
+ const bal=balanceInfo();
+ if(bal){out.bal=bal;if(bal.tid===t.id){const f=x=>balG(x.name)===bal.g?0:1;out.items=out.items.map((x,i)=>[x,i]).sort((a,b)=>f(a[0])-f(b[0])||a[1]-b[1]).map(a=>a[0]);bal.first=true}}
+ const sf=softInfo();if(sf.on&&!sf.first)out.soft='Мягкий вход, '+sf.why+': веса прибавляю максимум на один шаг за раз.';
  tunePlan(out,opt);
  return out;
+}
+const BAL=[['спину',[0,1,13,16]],['грудь',[2,3]],['плечи',[4,5,14]],['ноги',[6,7,8,9]],['руки',[10,11]]];
+const balG=n=>{const pi=poolOf(n);return BAL.findIndex(b=>b[1].includes(pi))};
+// Доля подходов на группу за 7 дней против доли в планах. Меньше половины от плана: группа отстаёт.
+function balanceInfo(){
+ const d=dParse(today());d.setDate(d.getDate()-7);const from=ymd(d),done=BAL.map(()=>0),pl=BAL.map(()=>0);let tot=0,ptot=0;
+ finished().filter(w=>w.date>=from&&w.date<today()).forEach(w=>(w.items||[]).forEach(it=>{if(it.kind==='t')return;const g=balG(it.name);if(g<0)return;const n=doneSets(it).length;done[g]+=n;tot+=n}));
+ if(tot<15)return null;
+ const ts=templates();ts.forEach(t=>(t.items||[]).forEach(it=>{if(it.kind==='t')return;const g=balG(it.name);if(g<0)return;pl[g]+=num(it.n)||0;ptot+=num(it.n)||0}));
+ if(!ptot)return null;
+ let g=-1,wr=0.5;BAL.forEach((b,i)=>{if(!pl[i])return;const r=(done[i]/tot)/(pl[i]/ptot);if(r<wr){wr=r;g=i}});
+ if(g<0)return null;
+ const best=ts.map(t=>({t,s:(t.items||[]).filter(it=>balG(it.name)===g).reduce((a,it)=>a+(num(it.n)||0),0)/Math.max(1,(t.items||[]).length)})).sort((a,b)=>b.s-a.s)[0];
+ return{g,name:BAL[g][0],now:Math.round(done[g]/tot*100),share:Math.round(pl[g]/ptot*100),tid:best&&best.s>0?best.t.id:null,tname:best&&best.s>0?best.t.name:''};
 }
 const sigOf=p=>JSON.stringify([p.ab,!!p.dl,p.items.map(x=>x.name+':'+x.n+':'+x.repMin+'-'+x.repMax)]);
 function smartHtml(c){
  if(!c.draft||!c.templateId)return'';
- const rot=c.items.filter(x=>x.rot),B=c.ab==='B';
- let h='<div class="smart"><div class="smh"><span class="abl">'+(B?'Б':'А')+'</span><div><b>'+(B?'Вариации':'Основные упражнения')+'</b><p>'+(B?'Те же мышцы, но с другого угла: новый хват или снаряд. В следующий раз вернёмся к основным.':'Тут видно, как растёт сила. В следующий раз будут вариации, чтобы не заскучать.')+'</p></div></div>';
- h+=preHtml(c);
- if(c.deload)h+='<div class="dlw"><b>Лёгкая неделя.</b> '+esc(c.dlWhy||'')+'. Веса −10%, на подход меньше. Мышцы растут, пока ты отдыхаешь 😉<button class="lnk" data-sm="nodl">Не, я в форме</button></div>';
+ const rot=c.items.filter(x=>x.rot),B=c.ab==='B',pl=c.plan||{},bal=pl.bal;
+ let h='<div class="smart"><p class="sub">'+(B?'Тренировка Б, вариации на те же мышцы':'Тренировка А, основные упражнения')+' · около '+(pl.est||'?')+' мин</p>';
+ if(c.deload)h+='<p class="sub">Лёгкая неделя: '+esc((c.dlWhy||'').toLowerCase())+'. Веса −10%, на подход меньше. <button class="lnk in" data-sm="nodl">Не, я в форме</button></p>';
+ if(pl.soft)h+='<p class="sub">'+esc(pl.soft)+'</p>';
+ if(bal)h+='<p class="sub">За неделю на '+esc(bal.name)+' '+bal.now+'% подходов, по плану около '+bal.share+'%.'+(bal.first?' Поставил '+esc(bal.name)+' первой.':bal.tid?' Сегодня лучше «'+esc(bal.tname)+'». <button class="lnk in" data-start="'+esc(bal.tid)+'">Взять</button>':'')+'</p>';
+ h+='<details class="tune"'+(S.tuneOpen?' open':'')+'><summary>Самочувствие и время'+(rot.length?' · замены: '+rot.length:'')+'</summary>'+preHtml(c);
  rot.forEach(x=>{h+='<div class="smr"><span><s>'+esc(x.rot.from)+'</s> '+esc(x.name)+'<small>'+esc(x.rot.why)+'</small></span><button data-sm="keep" data-slot="'+x.slot+'">Оставить</button></div>'});
  if(B&&rot.length)h+='<button class="lnk" data-sm="toA">Хочу как в плане</button>';
- return h+'</div>';
+ return h+'</details></div>';
 }
 function smartClick(b){
  const c=S.cur,t=c&&templates().find(x=>x.id===c.templateId);if(!t)return;const a=b.dataset.sm;
@@ -1195,15 +1299,16 @@ function renderWk(){
  const c=S.cur,edit=!!c.finishedAt,n=doneCount(c);
  const plans=templates();
  v.innerHTML='<div class="top"><div><h1>'+esc(c.templateName)+'</h1><p>'+esc(fmtDate(c.date))+(edit?' · редактирование':'')+'</p></div><span class="big" id="elapsed"></span></div>'
- +(()=>{if(c.finishedAt||S.open==null||!c.items[S.open])return'';const it=c.items[S.open],k=doneSets(it).length;return(c.draft&&!doneCount(c)&&c.tnote?'<p class="now">Сначала: <b>разминка 5–7 мин ходьбы</b>, веса около половины прежних</p>':'')+'<p class="now">Сейчас: <b>'+esc(it.name)+'</b> · '+(it.kind==='t'?esc(it.repMax)+' мин':'подход '+Math.min(k+1,it.n)+' из '+it.n)+'</p>'})()+(c.finishedAt?'':weekHtml())+(c.draft?'<div class="plans scroll">'+plans.map(t=>'<button data-start="'+esc(t.id)+'" aria-pressed="'+(t.id===c.templateId)+'">'+esc(t.name)+'</button>').join('')+'<button data-start="" aria-pressed="'+(!c.templateId)+'">Без плана</button></div>'
-   :'')
+ +(c.draft&&!doneCount(c)&&c.tnote?'<p class="sub">Сначала разминка 5–7 минут ходьбы.</p>':'')
  +smartHtml(c)+'<div id="exlist">'+c.items.map(exHtml).join('')+'</div>'
- +'<div class="addex"><input id="newex" list="exnames" placeholder="Добавить упражнение" aria-label="Название упражнения"><button id="addex">+</button></div>'
+ +'<details class="tune more"'+(S.pkOpen?' open':'')+'><summary>Другой план или своё упражнение</summary>'+(c.draft?'<div class="plans scroll">'+plans.map(t=>'<button data-start="'+esc(t.id)+'" aria-pressed="'+(t.id===c.templateId)+'">'+esc(t.name)+'</button>').join('')+'<button data-start="" aria-pressed="'+(!c.templateId)+'">Без плана</button></div>':'')
+ +'<div class="addex"><input id="newex" list="exnames" placeholder="Добавить упражнение" aria-label="Название упражнения"><button id="addex">+</button></div></details>'
  +(c.draft?'':'<details class="nt"'+(c.note?' open':'')+'><summary>Заметка к тренировке</summary><textarea id="wnote" placeholder="Самочувствие, что поменять в следующий раз">'+esc(c.note)+'</textarea></details>'
  +'<button class="rec fin" id="finish"'+(n||edit?'':' disabled')+'>'+(edit?'Сохранить изменения':'Закончить тренировку')+'</button>'
  +'<div class="row" style="margin-top:8px"><button class="ghost" id="wkdel">'+(edit?'Закрыть':'Удалить тренировку')+'</button></div>');
  tick();
 }
+$('#v-wk').addEventListener('toggle',e=>{const d=e.target;if(!d.classList||!d.classList.contains('tune'))return;if(d.classList.contains('more'))S.pkOpen=d.open;else S.tuneOpen=d.open},true);
 function rerenderEx(i){const el=document.querySelector('.ex[data-i="'+i+'"]');if(el)el.outerHTML=exHtml(S.cur.items[i],i)}
 function tick(){const e=$('#elapsed');if(!e||!S.cur)return;if(!S.cur.startedAt||S.cur.finishedAt){e.textContent='';return}const m=Math.floor((Date.now()-S.cur.startedAt)/60000);e.textContent=Math.floor(m/60)+':'+pad(m%60)}
 setInterval(tick,15000);
@@ -1228,7 +1333,7 @@ $('#v-wk').addEventListener('click',e=>{
   swapAt(i,b.dataset.alt);return}
  if(b.dataset.ahow){S.altHow=S.altHow===b.dataset.ahow?null:b.dataset.ahow;rerenderEx(i);return}
  if(b.dataset.st){
-  const ed=edFor(it),f=b.dataset.st,d=+b.dataset.d,step=f==='r'?1:it.kind==='t'?1:(num(it.step)||2.5);
+  const ed=edFor(it),f=b.dataset.st,d=+b.dataset.d,step=f==='r'?1:it.kind==='t'?1:stepOf(it);
   const v=Math.max(0,(num(ed[f])??0)+d*step);ed[f]=fmtW(Math.round(v*100)/100);const inp=$(f==='w'?'#edw':'#edr');if(inp){inp.value=ed[f];inp.classList.remove('need')}return}
  if(b.dataset.dj!==undefined){const j=+b.dataset.dj;S.chip=S.chip&&S.chip.i===i&&S.chip.j===j?null:{i,j};rerenderEx(i);return}
  if(b.dataset.ca){const ca=b.dataset.ca;
@@ -1363,7 +1468,7 @@ function renderProg(){
  +'<li>Норма калорий: обмен покоя по формуле Миффлина — Сан Жеора × активность, для сброса жира −20%, для рельефа −10%, для массы +10%. Белок 1,8–2 г на кг веса, жиры около 25% калорий, остальное углеводы.</li>'
  +'<li>Ноги только лёгкие, без тяжёлого приседа и становой. Выдох на усилии, дыхание не задерживать.</li></ul>'
  +'<p class="src">Основа: позиция ACSM о прогрессии в силовых тренировках (2009); обзор Kassiano и др. о вариации упражнений (2022): менять системно, а не хаотично; консенсус Bell и др. о разгрузочных неделях (Sports Medicine – Open, 2023); формула Миффлина — Сан Жеора (1990) для расхода калорий; позиция ISSN по белку (Jäger и др., 2017).</p></details>';
- let h='<h2>Прогресс</h2>'+goalHtml()+prHtml()+(progressLine()?'<p class="note" style="background:var(--okt);color:var(--ok)">'+esc(progressLine())+'</p>':'')+nx+rule+'<div class="stats"><div><b>'+ws.length+'</b><span>тренировок всего</span></div><div><b>'+w7.length+'</b><span>за 7 дней</span></div><div><b>'+fmtW(Math.round(w7.reduce((a,w)=>a+volume(w),0)/1000*10)/10)+' т</b><span>объём за 7 дней</span></div></div>';
+ let h='<h2>Прогресс</h2>'+weekHtml()+goalHtml()+prHtml()+(progressLine()?'<p class="note">'+esc(progressLine())+'</p>':'')+nx+rule+'<div class="stats"><div><b>'+ws.length+'</b><span>тренировок всего</span></div><div><b>'+w7.length+'</b><span>за 7 дней</span></div><div><b>'+fmtW(Math.round(w7.reduce((a,w)=>a+volume(w),0)/1000*10)/10)+' т</b><span>объём за 7 дней</span></div></div>';
  if(!names.length){v.innerHTML=h+'<p class="mut">Графики появятся после первой тренировки. Вперёд!</p>';return}
  const isT=kindOf(S.pex)==='t';
  h+='<select id="pex" aria-label="Упражнение">'+names.map(n=>'<option'+(n===S.pex?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select>';
@@ -2241,5 +2346,6 @@ hot&&hot.ready?hot.ready(start):start(hot&&hot.data);
 }
 
 </script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body>
 </html>
