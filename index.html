@@ -309,6 +309,20 @@ nav{position:fixed!important;top:auto!important;bottom:calc(10px + env(safe-area
 body.kb nav,body.kb #rest{display:none}
 
 .nm,.fn,.fe>div,.ft,.smr span{overflow-wrap:anywhere}
+/* ---------- рекорды и вода ---------- */
+.dchip.pr{background:var(--amb);color:#fff}
+.prb{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:var(--amb);border-radius:999px;padding:1px 8px;margin-left:4px;vertical-align:1px}
+.prs .mh,.wat .mh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
+.prs .mh b,.wat .mh b{font-size:19px}.prs .mh span,.wat .mh span{color:var(--mut);font-size:14px;font-weight:600}
+.prr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;border-top:.5px solid var(--line);padding:8px 0;font-size:15px}
+.prr small{display:block;color:var(--mut);font-size:13px}
+.prr b{font-size:18px;font-variant-numeric:tabular-nums;color:var(--amb)}
+.wbig{display:flex;align-items:baseline;gap:6px}.wbig b{font-size:34px;font-weight:800;color:var(--blue);font-variant-numeric:tabular-nums}.wbig span{color:var(--mut);font-weight:600}
+.wbar{height:10px;border-radius:999px;background:var(--soft);overflow:hidden;margin:8px 0 10px}.wbar i{display:block;height:100%;background:var(--blue);border-radius:999px}
+.wbtn{display:grid;grid-template-columns:1fr 1fr auto;gap:8px}
+.wbtn button{min-height:54px;display:flex;flex-direction:column;justify-content:center;align-items:center;background:var(--bg);font-size:15px;line-height:1.15}
+.wbtn button small{font-size:12px;color:var(--mut);font-weight:500}
+.wbtn button:last-child{color:var(--mut);padding:0 14px}
 </style>
 </head>
 <body>
@@ -907,7 +921,7 @@ function exHtml(it,i){
   +'<div class="tools"><button data-act="how" aria-pressed="'+(S.how===i)+'">Как делать</button><button data-act="sheet">Заменить</button><button data-act="exdel" aria-label="Убрать упражнение">Убрать</button></div>'
  +(S.how===i?howHtml(it.name):'')
  +'<div class="chip">'+esc(a.text)+'</div>'+(lt?'<div class="last">'+esc(lt)+'</div>':'')
- +(ds.length?'<div class="done">'+ds.map((s,j)=>'<button class="dchip'+(S.chip&&S.chip.i===i&&S.chip.j===j?' sel':'')+'" data-dj="'+j+'">'+(t?esc(s.w)+' мин':(j+1)+' · '+esc(s.w)+'×'+esc(s.r))+'</button>').join('')+'</div>':'')
+ +(ds.length?'<div class="done">'+(()=>{const pf=t?[]:prMarks(it,c.id,ds);return ds.map((s,j)=>'<button class="dchip'+(pf[j]?' pr':'')+(S.chip&&S.chip.i===i&&S.chip.j===j?' sel':'')+'" data-dj="'+j+'">'+(t?esc(s.w)+' мин':(j+1)+' · '+esc(s.w)+'×'+esc(s.r)+(pf[j]?' 🏆':''))+'</button>').join('')})()+'</div>':'')
  +(S.chip&&S.chip.i===i&&ds[S.chip.j]?'<div class="chipact"><button data-ca="edit">Изменить</button><button data-ca="del" class="danger">Удалить</button><button data-ca="x" class="ghost">Отмена</button></div>':'')
  +'<div class="wed'+(ES?' editing':'')+'"><p class="lbl">'+(ES?'Правка подхода '+(S.editSet.j+1):t?'Сколько минут':'Подход '+k+(k>it.n?' (сверх плана)':' из '+it.n))+'</p>'
  +'<div class="stp"><span class="u">'+(t?'мин':'кг')+'</span><button data-st="w" data-d="-1" aria-label="Меньше">−</button><input id="edw" inputmode="decimal" value="'+esc(ed.w)+'" aria-label="'+(t?'Минуты':'Вес, кг')+'"><button data-st="w" data-d="1" aria-label="Больше">+</button></div>'
@@ -1167,6 +1181,26 @@ $('#v-prog').addEventListener('click',e=>{
 $('#v-prog').addEventListener('submit',e=>{if(e.target.id!=='wlog')return;e.preventDefault();const w=num($('#wnew').value);if(!(w>=35&&w<=250)){$('#wnew').classList.add('need');return}
  put('tpl','_body',{log:[...bodyLog().filter(x=>x.d!==today()),{d:today(),w}]});renderProg();toast('Вес записан')});
 
+
+// ---------- личные рекорды ----------
+// Рекорд: больше вес, чем когда-либо раньше, или тот же лучший вес на большее число повторов.
+const beats=(s,b)=>{const w=num(s.w)||0,r=num(s.r)||0;return w>0&&(!b||w>b.w||(w===b.w&&r>b.r))};
+function bestBefore(name,exclude){let b=null;for(const x of sessionsFor(name,exclude))for(const s of x.sets){const w=num(s.w)||0,r=num(s.r)||0;if(!b||w>b.w||(w===b.w&&r>b.r))b={w,r}}return b}
+function prMarks(it,curId,ds){let b=bestBefore(it.name,curId);if(!b)return ds.map(()=>false);return ds.map(s=>{if(beats(s,b)){b={w:num(s.w)||0,r:num(s.r)||0};return true}return false})}
+function prList(){const out=[],best={};
+ for(const w of finished().slice().reverse())for(const it of w.items||[]){if(it.kind==='t')continue;const k=key(it.name);
+  for(const s of doneSets(it)){const b=best[k];if(beats(s,b)){if(b)out.push({n:it.name,w:num(s.w),r:num(s.r),d:w.date,wid:w.id,prev:b});best[k]={w:num(s.w)||0,r:num(s.r)||0}}}}
+ return out}
+function prHtml(){const l=prList();if(!l.length)return'';const last=l.slice(-5).reverse();
+ return'<div class="card prs"><div class="mh"><b>Личные рекорды</b><span>'+l.length+' всего</span></div>'+last.map(p=>'<div class="prr"><span>'+esc(p.n)+'<small>'+esc(fmtShort(p.d))+', было '+fmtW(p.prev.w)+' × '+p.prev.r+'</small></span><b>'+fmtW(p.w)+' × '+p.r+'</b></div>').join('')+'</div>'}
+// ---------- вода ----------
+const wdoc=d=>S.tpl['_water-'+d]||{ml:0};
+function waterHtml(d){const ml=wdoc(d).ml||0,goal=EAT().water||2000,f=Math.min(1,ml/goal);
+ return'<div class="card wat"><div class="mh"><b>Вода</b><span>'+(ml>=goal?'Норма есть 💧':'ещё '+(goal-ml)+' мл')+'</span></div><div class="wbig"><b>'+ml+'</b><span>/ '+goal+' мл</span></div><div class="wbar"><i style="width:'+(f*100).toFixed(1)+'%"></i></div>'
+ +(S.wEd?'<div class="gedit"><input id="wgoalin" inputmode="numeric" value="'+goal+'" aria-label="Цель по воде, мл"><button class="primary" data-wgoalsave>OK</button></div>'
+ :'<div class="wbtn"><button data-water="250">+ стакан<small>250 мл</small></button><button data-water="500">+ бутылка<small>500 мл</small></button><button data-water="-250" aria-label="Убрать стакан">−250</button></div><button class="lnk" data-wgoal>Цель: '+goal+' мл</button>')+'</div>'}
+function addWater(ml){const d=fday(),cur=wdoc(d).ml||0;put('tpl','_water-'+d,{date:d,ml:Math.max(0,cur+ml)})}
+
 function renderWk(){
  const v=$('#v-wk');
  if(!S.cur)makeDraft(defaultTpl());
@@ -1229,6 +1263,7 @@ $('#v-wk').addEventListener('click',e=>{
   it.sets=doneSets(it);
   if(S.editSet&&S.editSet.i===i&&it.sets[S.editSet.j]){it.sets[S.editSet.j]={w:ed.w,r:it.kind==='t'?'':ed.r,done:true};S.editSet=null;delete it.ed;rerenderEx(i);saveCur(true);toast('Подход исправлен');return}
   const ns={w:ed.w,r:it.kind==='t'?'':ed.r,done:true};it.sets.push(ns);S.chip=null;
+  if(it.kind!=='t'){const pf=prMarks(it,c.id,doneSets(it));if(pf[pf.length-1])setTimeout(()=>toast('Новый рекорд: '+fmtW(num(ns.w))+' кг × '+ns.r+' 🏆'),400)}
   if(c.draft){delete c.draft;c.startedAt=Date.now();c.date=today()}
   const full=doneSets(it).length>=it.n;
   if(full){const nx=nextOpen(i);S.open=nx;S.how=null;S.alt=null;renderWk();if(nx!=null)setTimeout(()=>document.querySelector('.ex[data-i="'+nx+'"]')?.scrollIntoView({block:'start',behavior:'smooth'}),50)}
@@ -1297,7 +1332,7 @@ $('#restx').onclick=stopRest;
 
 // ---------- история ----------
 function renderHist(){
- const v=$('#v-hist'),ws=workouts();
+ const v=$('#v-hist'),ws=workouts(),PRW=new Set(prList().map(p=>p.wid+'|'+key(p.n)));
  const lo=0;
  let h='<h2>История</h2>';
  if(lo)h+='<div class="card"><p style="margin:0 0 8px">На этом устройстве есть '+lo+' тренировок, сохранённых до подключения аккаунта.</p><button class="primary" id="migrate">Перенести в аккаунт</button></div>';
@@ -1305,7 +1340,7 @@ function renderHist(){
  h+='<div id="hist-list">'+ws.map(w=>{
   const dur=w.finishedAt&&w.startedAt?Math.round((w.finishedAt-w.startedAt)/60000):null;
   return'<div class="card hist"><h3>'+esc(fmtDate(w.date))+'</h3><div class="mut">'+esc(w.templateName||'')+(dur!=null&&dur<600?' · '+dur+' мин':'')+' · объём '+fmtW(Math.round(volume(w)))+' кг'+(w.finishedAt?'':' · идёт сейчас')+(w.ab?' · '+(w.ab==='B'?'Б':'А'):'')+(w.deload?' · лёгкая':'')+(w.feel?' · '+FEEL[w.feel].toLowerCase():'')+'</div>'+(w.finishedAt&&!w.feel&&w.id===(ws.find(x=>x.finishedAt)||{}).id?'<div class="rrow"><span>Как прошла?</span>'+Object.keys(FEEL).map(k=>'<button data-feel="'+k+'" data-fid="'+esc(w.id)+'">'+FEEL[k]+'</button>').join('')+'</div>':'')+'<ul>'
-  +(w.items||[]).map(it=>{const ds=doneSets(it);return'<li><b>'+esc(it.name)+'</b>: '+(ds.length?esc(ds.map(s=>it.kind==='t'?fmtW(num(s.w))+' мин':fmtW(num(s.w))+'×'+num(s.r)).join(', ')):'—')+'</li>'}).join('')+'</ul>'
+  +(w.items||[]).map(it=>{const ds=doneSets(it);return'<li><b>'+esc(it.name)+'</b>'+(PRW.has(w.id+'|'+key(it.name))?'<span class="prb">рекорд</span>':'')+': '+(ds.length?esc(ds.map(s=>it.kind==='t'?fmtW(num(s.w))+' мин':fmtW(num(s.w))+'×'+num(s.r)).join(', ')):'—')+'</li>'}).join('')+'</ul>'
   +(w.note?'<p class="mut" style="margin:0 0 8px">'+esc(w.note)+'</p>':'')
   +'<div class="row"><button data-edit="'+esc(w.id)+'">'+(w.finishedAt?'Изменить':'Продолжить')+'</button><button data-del="'+esc(w.id)+'" class="ghost">Удалить</button></div></div>'}).join('')+'</div>';
  v.innerHTML=h;
@@ -1341,7 +1376,7 @@ function renderProg(){
  +'<li>Норма калорий: обмен покоя по формуле Миффлина — Сан Жеора × активность, для сброса жира −20%, для рельефа −10%, для массы +10%. Белок 1,8–2 г на кг веса, жиры около 25% калорий, остальное углеводы.</li>'
  +'<li>Ноги только лёгкие, без тяжёлого приседа и становой. Выдох на усилии, дыхание не задерживать.</li></ul>'
  +'<p class="src">Основа: позиция ACSM о прогрессии в силовых тренировках (2009); обзор Kassiano и др. о вариации упражнений (2022): менять системно, а не хаотично; консенсус Bell и др. о разгрузочных неделях (Sports Medicine – Open, 2023); формула Миффлина — Сан Жеора (1990) для расхода калорий; позиция ISSN по белку (Jäger и др., 2017).</p></details>';
- let h='<h2>Прогресс</h2>'+goalHtml()+(progressLine()?'<p class="note" style="background:var(--okt);color:var(--ok)">'+esc(progressLine())+'</p>':'')+nx+rule+'<div class="stats"><div><b>'+ws.length+'</b><span>тренировок всего</span></div><div><b>'+w7.length+'</b><span>за 7 дней</span></div><div><b>'+fmtW(Math.round(w7.reduce((a,w)=>a+volume(w),0)/1000*10)/10)+' т</b><span>объём за 7 дней</span></div></div>';
+ let h='<h2>Прогресс</h2>'+goalHtml()+prHtml()+(progressLine()?'<p class="note" style="background:var(--okt);color:var(--ok)">'+esc(progressLine())+'</p>':'')+nx+rule+'<div class="stats"><div><b>'+ws.length+'</b><span>тренировок всего</span></div><div><b>'+w7.length+'</b><span>за 7 дней</span></div><div><b>'+fmtW(Math.round(w7.reduce((a,w)=>a+volume(w),0)/1000*10)/10)+' т</b><span>объём за 7 дней</span></div></div>';
  if(!names.length){v.innerHTML=h+'<p class="mut">Графики появятся после первой тренировки. Вперёд!</p>';return}
  const isT=kindOf(S.pex)==='t';
  h+='<select id="pex" aria-label="Упражнение">'+names.map(n=>'<option'+(n===S.pex?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select>';
@@ -1441,6 +1476,7 @@ $('#v-tech').addEventListener('toggle',e=>{const d=e.target;if(d.tagName==='DETA
 // ---------- перекусы ----------
 const FOOD=[['Кефир 2,5%, бутылка 500 мл','≈ 14–15 г'],['Питьевой йогурт, 300 г','≈ 8–9 г'],['Протеиновый йогурт или напиток','10–20 г, смотри этикетку'],['Творог 5%, пачка 200 г','≈ 32–36 г'],['Яйца варёные, 2 шт.','≈ 12 г'],['Сыр твёрдый, 50 г','≈ 12 г'],['Куриная грудка готовая, 100 г','≈ 25–30 г'],['Тунец в собственном соку, 100 г','≈ 22–25 г'],['Протеиновый батончик','от 15 г, иначе не брать']];
 $('#food').innerHTML=FOOD.map(([a,b])=>'<div><span>'+esc(a)+'</span><span><b>'+esc(b)+'</b></span></div>').join('');
+
 
 
 
@@ -1993,6 +2029,43 @@ FD3.split('\n').forEach(l=>{const [n,al,vv,us,d]=l.split(';');const u={};us.spli
 FD.unshift(...GEN,...FD3L);
 PLAIN.forEach(p=>{if(!FD.some(f=>f.n===p.n))FD.push(p)});
 
+
+// Готовая еда: фастфуд, кофейни, выпечка, сэндвичи. Значения примерные.
+// Маффин с яйцом, сыром и беконом — по данным McDonald's для Egg McMuffin (137 г, 300 ккал, Б17 Ж12 У30).
+const FD4=`Маффин с яйцом и свининой;(мафин|маффин|макмаф\\S*)\\S*\\s+(с\\s+)?(яйц\\S*\\s+(и\\s+)?)?(свинин|котлет);242 13 14 17;шт=165
+Маффин с яйцом, сыром и беконом;(мафин|маффин)\\S*\\s+с\\s+(яйц|сыр|бекон|ветчин),макмаф;221 12.5 10 20;шт=140
+Маффин сладкий;мафин,маффин,кекс;400 6 18 55;шт=80
+Бургер с курицей;бургер\\S* с кур,макчикен,чикен.?бургер,чикенбургер;245 11 11 25;шт=170
+Бургер с рыбой;фиш,бургер\\S* с рыб;260 11 11 28;шт=140
+Большой бургер;тейсти,роял,биг.?мак,двойн бургер;240 13 14 16;шт=250
+Сэндвич с курицей;(сэндвич|сендвич|бутерброд|тост)\\S* с кур;230 12 9 25;шт=180
+Сэндвич с ветчиной и сыром;(сэндвич|сендвич)\\S* с (ветчин|сыр),клаб.?сэндвич;250 12 11 26;шт=180
+Сэндвич с тунцом;(сэндвич|сендвич)\\S* с тунц;220 11 9 23;шт=180
+Сэндвич с яйцом;(сэндвич|сендвич)\\S* с яйц;230 10 11 23;шт=160
+Горячий тост с сыром и ветчиной;тост\\S* с (сыр|ветчин),горяч\\S* (бутер|сэндвич|сендвич);270 13 13 26;шт=130
+Тост с авокадо;тост\\S* с авокадо,авокадо.?тост;210 6 11 22;шт=150
+Круассан с ветчиной и сыром;круасс\\S* с (ветчин|сыр);330 12 19 28;шт=130
+Круассан с лососем;круасс\\S* с (лосос|семг|рыб);300 11 18 23;шт=150
+Круассан с шоколадом;круасс\\S* с шоколад,шоколадн круасс;420 7 23 46;шт=70
+Сосиска в тесте;сосиск\\S* в тест;300 9 18 26;шт=100
+Французский хот-дог;французск хот;260 9 13 26;шт=150
+Пирожок с картошкой;пирож\\S* с карто;230 5 8 35;шт=80
+Слойка с сыром;слойк\\S* с сыр;370 10 22 33;шт=90
+Слойка с ягодами;слойк\\S* с (вишн|яблок|джем|ягод|малин);340 5 18 40;шт=90
+Слойка;слойк;350 7 20 36;шт=90
+Булочка с корицей;корич,синнабон;360 6 14 52;шт=100
+Штрудель;штрудел;260 4 11 37;кусок=120
+Раф;(^|\\s)раф(а|ом)?(?=\\s|$);95 2.5 6 8;стакан=300
+Флэт уайт;флэт,флет;45 2.4 2.4 3.6;чашка=200
+Мокко;мокк;70 2.8 3 8;стакан=300
+Айс латте;айс.?латте,фраппе,фраппучин,холодн кофе;60 2 2 9;стакан=350
+Сироп;сироп;300 0 0 75;порция=15`;
+const FD4L=[];
+FD4.split('\n').forEach(l=>{const [n,al,vv,us,d]=l.split(';');const u={};us.split(',').forEach(x=>{const [a,b]=x.split('=');u[a]=+b});
+ const k=new RegExp(al.split(',').map(a=>/[\\(|?\[]/.test(a)?a:a.split(' ').join('\\S*\\s+')).join('|'));
+ const f={n,k,v:vv.split(' ').map(Number),u,d:d||Object.keys(u)[0],dish:/^(Маффин с|Сэндвич|Горячий тост|Тост с|Круассан с|Бургер|Большой)/.test(n)};if(n==='Сироп')f.s=15;FD4L.push(f)});
+FD.unshift(...FD4L);
+
 const NUMW={один:1,одна:1,одно:1,одну:1,два:2,две:2,три:3,четыре:4,пять:5,шесть:6,семь:7,восемь:8,девять:9,десять:10,пол:0.5,половина:0.5,половинка:0.5,полтора:1.5,полторы:1.5,пара:2,пару:2,двух:2,трех:3,четырех:4,пяти:5,шести:6};
 const UNITS=[[/^(г|гр|грамм\S*)$/,'г'],[/^кг$/,'кг'],[/^мл$/,'мл'],[/^(л|литр\S*)$/,'л'],[/^шт\S*$/,'шт'],[/^ч\.?л\.?$/,'чл'],[/^(ст\.?л\.?|ложк\S*|ложек)$/,'ложка'],[/^стакан\S*$/,'стакан'],[/^тарелк\S*$/,'тарелка'],[/^порци\S*$/,'порция'],[/^(кус\S*)$/,'кусок'],[/^ломт\S*$/,'ломтик'],[/^(чашк\S*|кружк\S*|чашек|кружек)$/,'чашка'],[/^банк\S*$/,'банка'],[/^бутыл\S*$/,'бутылка'],[/^пач\S*$/,'пачка'],[/^горст\S*$/,'горсть'],[/^плит\S*$/,'плитка'],[/^лист\S*$/,'лист'],[/^долек|^дольк\S*$/,'долька'],[/^бокал\S*$/,'бокал'],[/^рюм\S*$/,'рюмка'],[/^зубч\S*$/,'зубчик'],[/^шарик\S*$/,'шарик'],[/^пакет\S*$/,'пакет'],[/^пуч\S*$/,'пучок']];
 const fnorm=s=>String(s||'').toLowerCase().replace(/ё/g,'е').replace(/[«»"()!?]/g,' ').replace(/\s+/g,' ').trim();
@@ -2014,6 +2087,7 @@ function parsePart(raw){
  if(q==null)for(let i=0;i<w.length;i++){const mm=w[i].match(/^(\d+(?:[.,]\d+)?)(г|гр|кг|мл|л)?$/);const val=mm?parseFloat(mm[1].replace(',','.')):NUMW[w[i]];if(val==null||w[i-1]==='из'||w[i-1]==='на')continue;q=val;if(mm&&mm[2])unit=UNITS.find(u=>u[0].test(mm[2]))[1];w.splice(i,1);if(!unit&&w[i]){const u=UNITS.find(u=>u[0].test(w[i]));if(u){unit=u[1];w.splice(i,1)}}break}
  const rest=w.join(' '),n=q??1;
  const gramsOf=(f,un,k)=>un==='г'||un==='мл'?k:un==='кг'||un==='л'?k*1000:k*(f.u[un]||f.u[f.d]||100);
+ {const dh=findFoods(rest||t).filter(h=>h.f.dish);if(dh.length)return dh.map(h=>Object.assign(fv(h.f,gramsOf(h.f,unit||h.f.d,n)),{auto:q==null&&!unit}))}
  if(/бутер|сэндвич|сендвич|тост/.test(rest)){
   const bread=FD.find(f=>f.n===(/(черн|ржан|бородин)/.test(rest)?'Хлеб чёрный':'Хлеб белый'));
   const fill=findFoods(rest.replace(/бутер\S*|сэндвич\S*|сендвич\S*|тост\S*/g,' ')).filter(h=>!/^Хлеб/.test(h.f.n));
@@ -2056,7 +2130,7 @@ function resHtml(){
  let h='<div class="fres"><p class="ft">'+esc(cap(fp.t))+(ok.length?' <span>≈'+g+' г</span>':'')+'</p><div class="fbig"><b id="fK">'+K+'</b><span>ккал</span></div>'
  +'<div class="fm"><div><b class="c2" id="fP">'+P+'</b><span>белки, г</span></div><div><b class="c3" id="fF">'+F+'</b><span>жиры, г</span></div><div><b class="c4" id="fC">'+C+'</b><span>углеводы, г</span></div></div>';
  h+='<div class="fed">'+fp.items.map((it,j)=>it.v?'<div class="frow" data-fi="'+j+'"><span class="fn">'+esc(it.n)+'<small id="fk'+j+'">'+Math.round(kc(it))+' ккал</small></span><div class="fg"><button data-fs="-1" aria-label="Меньше">−</button><input data-fg inputmode="numeric" value="'+it.g+'" aria-label="Граммы"><button data-fs="1" aria-label="Больше">+</button></div><button class="fx" data-fx aria-label="Убрать">×</button></div>'
-  :'<div class="funk" data-fi="'+j+'"><span>Не знаю, что такое «'+esc(it.q)+'». Найди похожее:</span><input data-fsearch value="'+esc(it.q)+'" aria-label="Поиск продукта"><div class="fsr">'+srchHtml(it.q.slice(0,5))+'</div><button class="fx" data-fx aria-label="Убрать">×</button></div>').join('')+'</div>';
+  :'<div class="funk" data-fi="'+j+'"><span>Не знаю «'+esc(it.q)+'». Найди похожее:</span><input data-fsearch value="'+esc(it.q)+'" aria-label="Поиск продукта"><div class="fsr">'+srchHtml(it.q.slice(0,5))+'</div><button class="fx" data-fx aria-label="Убрать">×</button></div>').join('')+'</div>';
  return h+'<button class="primary wide" id="fadd"'+(ok.length?'':' disabled')+'>Записать в '+esc(MEALS.find(m=>m[0]===S.meal)[1].toLowerCase())+'</button></div>';
 }
 function recent(){
@@ -2077,16 +2151,17 @@ function renderFood(){
  let h='<div class="top"><div><h1>Еда</h1><p>'+esc(isT?'Сегодня':fmtDate(d))+'</p></div><div class="dnav"><button data-fd="-1" aria-label="Предыдущий день">‹</button><button data-fd="1" aria-label="Следующий день"'+(isT?' disabled':'')+'>›</button></div></div>';
  h+='<div class="rings eat"><svg viewBox="0 0 104 104" aria-hidden="true"><circle class="tr c1" cx="52" cy="52" r="42" stroke-width="14"/>'+(fr>0?'<circle class="c1" cx="52" cy="52" r="42" stroke-width="14" stroke-dasharray="'+(L*fr).toFixed(1)+' '+L.toFixed(1)+'" transform="rotate(-90 52 52)"/>':'')+'</svg><div class="rl"><div><span>Калории</span><b class="c1">'+K+'<small>/'+goal+'</small></b></div>'
  +'<div class="m3"><span><b class="c2">'+P+(norm()?'<small>/'+norm().p+'</small>':'')+'</b>белки</span><span><b class="c3">'+F+'</b>жиры</span><span><b class="c4">'+C+'</b>углев.</span></div>'
- +(S.goalEd?'<div class="gedit"><input id="goalin" inputmode="numeric" value="'+goal+'" aria-label="Цель, ккал в день"><button class="primary" data-goalsave>OK</button></div>':'<button class="lnk" data-goal>'+(K<goal?'Ещё можно '+(goal-K)+' ккал':'Норма на сегодня набрана')+'. Цель</button>')+(norm()&&Math.abs(norm().kcal-goal)>=50&&!S.goalEd?'<button class="lnk" data-usecalc>По твоей цели выходит '+norm().kcal+' ккал. Поставить</button>':'')+'</div></div>';
+ +(S.goalEd?'<div class="gedit"><input id="goalin" inputmode="numeric" value="'+goal+'" aria-label="Цель, ккал в день"><button class="primary" data-goalsave>OK</button></div>':'<button class="lnk" data-goal>'+(K<goal?'Осталось '+(goal-K)+' ккал':'Цель на день выполнена')+'. Цель</button>')+(norm()&&Math.abs(norm().kcal-goal)>=50&&!S.goalEd?'<button class="lnk" data-usecalc>По твоей цели выходит '+norm().kcal+' ккал. Поставить</button>':'')+'</div></div>';
+ h+=waterHtml(d);
  h+='<div class="meals">'+MEALS.map(([k,l])=>'<button data-meal="'+k+'" aria-pressed="'+(S.meal===k)+'">'+l+'</button>').join('')+'</div>';
  h+='<form id="fform"><input id="ftxt" enterkeyhint="done" autocomplete="off" placeholder="Что съел? Например: рис с курицей" aria-label="Что съел" value="'+esc(S.ftxt||'')+'"></form><div id="fresw">'+resHtml()+'</div>';
  const rc=recent();S.recent=rc;
  if(rc.length)h+='<div id="frec"'+(S.fp?' hidden':'')+'><p class="lbl">Повторить в один тап</p><div class="recent scroll">'+rc.map((e,i)=>'<button data-rep="'+i+'">'+esc(cap(e.t))+'<small>'+kbju(e.items)[0]+' ккал</small></button>').join('')+'</div></div>';
- if(!es.length)h+='<p class="mut fhint">'+(isT?'Пока пусто. Напиши, что съел, как другу: «рис с курицей», «2 яйца», «тарелка борща».':'В этот день ничего не записано.')+'</p>';
+ if(!es.length)h+='<p class="mut fhint">'+(isT?'Пока ничего не записано. Напиши блюдо как обычно: «рис с курицей», «2 яйца», «тарелка борща».':'В этот день записей нет.')+'</p>';
  for(const [m,l] of MEALS){const me=es.filter(e=>(e.m||'s')===m);if(!me.length)continue;
   h+='<div class="card meal"><div class="mh"><b>'+l+'</b><span>'+kbju(me.flatMap(e=>e.items))[0]+' ккал</span></div>'+me.map(e=>{const [k,p,f,c]=kbju(e.items);return'<div class="fe"><div>'+esc(cap(e.t))+'<small>Б '+p+' · Ж '+f+' · У '+c+(e.time?' · '+esc(e.time):'')+'</small></div><b>'+k+'</b><button class="fx" data-fdel="'+esc(e.id)+'" aria-label="Удалить запись">×</button></div>'}).join('')+'</div>'}
  h+=weekHtml7(goal);
- h+='<p class="mut fnote">Цифры примерные: средние значения из таблиц для обычной порции. Хочешь точнее, пиши граммы: «гречка 200 г». Свои граммы я запомню.</p>';
+ h+='<p class="mut fnote">Цифры примерные: средние значения из таблиц калорийности для типичной порции. Точнее, если написать граммы: «гречка 200 г». Свои граммы страница запоминает и в следующий раз подставит их.</p>';
  v.innerHTML=h;
 }
 const reRes=()=>{const w=$('#fresw');if(w)w.innerHTML=resHtml();const rc=$('#frec');if(rc)rc.hidden=!!S.fp};
@@ -2118,6 +2193,9 @@ $('#cal')?.addEventListener('click',e=>{
  if(b.dataset.rep){const x=S.recent[+b.dataset.rep];if(x){addEntry(x.t,clone(x.items));renderFood()}return}
  if(b.dataset.fd){const dd=dParse(fday());dd.setDate(dd.getDate()+(+b.dataset.fd));const n=ymd(dd);S.fday=n>=today()?null:n;renderFood();return}
  if(b.dataset.day){S.fday=b.dataset.day===today()?null:b.dataset.day;renderFood();toTop();return}
+ if(b.dataset.water){addWater(+b.dataset.water);renderFood();return}
+ if(b.dataset.wgoal!==undefined){S.wEd=true;renderFood();$('#wgoalin')?.focus();return}
+ if(b.dataset.wgoalsave!==undefined){const g=Math.round(num($('#wgoalin').value)||0);if(g>=500&&g<=6000)put('tpl','_eat',Object.assign({},EAT(),{water:g}));S.wEd=false;renderFood();return}
  if(b.dataset.usecalc!==undefined){const nm=norm();if(nm){put('tpl','_eat',Object.assign({},EAT(),{goal:nm.kcal}));renderFood();toast('Цель: '+nm.kcal+' ккал')}return}
  if(b.dataset.goal!==undefined){S.goalEd=true;renderFood();$('#goalin')?.focus();return}
  if(b.dataset.goalsave!==undefined){const g=Math.round(num($('#goalin').value)||0);if(g>=800&&g<=6000)put('tpl','_eat',Object.assign({},EAT(),{goal:g}));S.goalEd=false;renderFood();return}
