@@ -312,17 +312,11 @@ body.kb nav,body.kb #rest{display:none}
 /* ---------- рекорды и вода ---------- */
 .dchip.pr{background:var(--amb);color:#fff}
 .prb{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:var(--amb);border-radius:999px;padding:1px 8px;margin-left:4px;vertical-align:1px}
-.prs .mh,.wat .mh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
-.prs .mh b,.wat .mh b{font-size:19px}.prs .mh span,.wat .mh span{color:var(--mut);font-size:14px;font-weight:600}
+.prs .mh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
+.prs .mh b{font-size:19px}.prs .mh span{color:var(--mut);font-size:14px;font-weight:600}
 .prr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;border-top:.5px solid var(--line);padding:8px 0;font-size:15px}
 .prr small{display:block;color:var(--mut);font-size:13px}
 .prr b{font-size:18px;font-variant-numeric:tabular-nums;color:var(--amb)}
-.wbig{display:flex;align-items:baseline;gap:6px}.wbig b{font-size:34px;font-weight:800;color:var(--blue);font-variant-numeric:tabular-nums}.wbig span{color:var(--mut);font-weight:600}
-.wbar{height:10px;border-radius:999px;background:var(--soft);overflow:hidden;margin:8px 0 10px}.wbar i{display:block;height:100%;background:var(--blue);border-radius:999px}
-.wbtn{display:grid;grid-template-columns:1fr 1fr auto;gap:8px}
-.wbtn button{min-height:54px;display:flex;flex-direction:column;justify-content:center;align-items:center;background:var(--bg);font-size:15px;line-height:1.15}
-.wbtn button small{font-size:12px;color:var(--mut);font-weight:500}
-.wbtn button:last-child{color:var(--mut);padding:0 14px}
 </style>
 </head>
 <body>
@@ -1193,13 +1187,6 @@ function prList(){const out=[],best={};
  return out}
 function prHtml(){const l=prList();if(!l.length)return'';const last=l.slice(-5).reverse();
  return'<div class="card prs"><div class="mh"><b>Личные рекорды</b><span>'+l.length+' всего</span></div>'+last.map(p=>'<div class="prr"><span>'+esc(p.n)+'<small>'+esc(fmtShort(p.d))+', было '+fmtW(p.prev.w)+' × '+p.prev.r+'</small></span><b>'+fmtW(p.w)+' × '+p.r+'</b></div>').join('')+'</div>'}
-// ---------- вода ----------
-const wdoc=d=>S.tpl['_water-'+d]||{ml:0};
-function waterHtml(d){const ml=wdoc(d).ml||0,goal=EAT().water||2000,f=Math.min(1,ml/goal);
- return'<div class="card wat"><div class="mh"><b>Вода</b><span>'+(ml>=goal?'Норма есть 💧':'ещё '+(goal-ml)+' мл')+'</span></div><div class="wbig"><b>'+ml+'</b><span>/ '+goal+' мл</span></div><div class="wbar"><i style="width:'+(f*100).toFixed(1)+'%"></i></div>'
- +(S.wEd?'<div class="gedit"><input id="wgoalin" inputmode="numeric" value="'+goal+'" aria-label="Цель по воде, мл"><button class="primary" data-wgoalsave>OK</button></div>'
- :'<div class="wbtn"><button data-water="250">+ стакан<small>250 мл</small></button><button data-water="500">+ бутылка<small>500 мл</small></button><button data-water="-250" aria-label="Убрать стакан">−250</button></div><button class="lnk" data-wgoal>Цель: '+goal+' мл</button>')+'</div>'}
-function addWater(ml){const d=fday(),cur=wdoc(d).ml||0;put('tpl','_water-'+d,{date:d,ml:Math.max(0,cur+ml)})}
 
 function renderWk(){
  const v=$('#v-wk');
@@ -2152,7 +2139,6 @@ function renderFood(){
  h+='<div class="rings eat"><svg viewBox="0 0 104 104" aria-hidden="true"><circle class="tr c1" cx="52" cy="52" r="42" stroke-width="14"/>'+(fr>0?'<circle class="c1" cx="52" cy="52" r="42" stroke-width="14" stroke-dasharray="'+(L*fr).toFixed(1)+' '+L.toFixed(1)+'" transform="rotate(-90 52 52)"/>':'')+'</svg><div class="rl"><div><span>Калории</span><b class="c1">'+K+'<small>/'+goal+'</small></b></div>'
  +'<div class="m3"><span><b class="c2">'+P+(norm()?'<small>/'+norm().p+'</small>':'')+'</b>белки</span><span><b class="c3">'+F+'</b>жиры</span><span><b class="c4">'+C+'</b>углев.</span></div>'
  +(S.goalEd?'<div class="gedit"><input id="goalin" inputmode="numeric" value="'+goal+'" aria-label="Цель, ккал в день"><button class="primary" data-goalsave>OK</button></div>':'<button class="lnk" data-goal>'+(K<goal?'Осталось '+(goal-K)+' ккал':'Цель на день выполнена')+'. Цель</button>')+(norm()&&Math.abs(norm().kcal-goal)>=50&&!S.goalEd?'<button class="lnk" data-usecalc>По твоей цели выходит '+norm().kcal+' ккал. Поставить</button>':'')+'</div></div>';
- h+=waterHtml(d);
  h+='<div class="meals">'+MEALS.map(([k,l])=>'<button data-meal="'+k+'" aria-pressed="'+(S.meal===k)+'">'+l+'</button>').join('')+'</div>';
  h+='<form id="fform"><input id="ftxt" enterkeyhint="done" autocomplete="off" placeholder="Что съел? Например: рис с курицей" aria-label="Что съел" value="'+esc(S.ftxt||'')+'"></form><div id="fresw">'+resHtml()+'</div>';
  const rc=recent();S.recent=rc;
@@ -2193,9 +2179,6 @@ $('#cal')?.addEventListener('click',e=>{
  if(b.dataset.rep){const x=S.recent[+b.dataset.rep];if(x){addEntry(x.t,clone(x.items));renderFood()}return}
  if(b.dataset.fd){const dd=dParse(fday());dd.setDate(dd.getDate()+(+b.dataset.fd));const n=ymd(dd);S.fday=n>=today()?null:n;renderFood();return}
  if(b.dataset.day){S.fday=b.dataset.day===today()?null:b.dataset.day;renderFood();toTop();return}
- if(b.dataset.water){addWater(+b.dataset.water);renderFood();return}
- if(b.dataset.wgoal!==undefined){S.wEd=true;renderFood();$('#wgoalin')?.focus();return}
- if(b.dataset.wgoalsave!==undefined){const g=Math.round(num($('#wgoalin').value)||0);if(g>=500&&g<=6000)put('tpl','_eat',Object.assign({},EAT(),{water:g}));S.wEd=false;renderFood();return}
  if(b.dataset.usecalc!==undefined){const nm=norm();if(nm){put('tpl','_eat',Object.assign({},EAT(),{goal:nm.kcal}));renderFood();toast('Цель: '+nm.kcal+' ккал')}return}
  if(b.dataset.goal!==undefined){S.goalEd=true;renderFood();$('#goalin')?.focus();return}
  if(b.dataset.goalsave!==undefined){const g=Math.round(num($('#goalin').value)||0);if(g>=800&&g<=6000)put('tpl','_eat',Object.assign({},EAT(),{goal:g}));S.goalEd=false;renderFood();return}
