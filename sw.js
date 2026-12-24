@@ -1,5 +1,5 @@
 // Офлайн: страница и её файлы хранятся в телефоне. Есть интернет — берём свежую версию, нет — сохранённую.
-const C='zal-v2',FILES=['./','./index.html','./manifest.webmanifest','./icon-180.png','./icon-512.png'];
+const C='zal-v3',FILES=['./','./index.html','./manifest.webmanifest','./icon-180.png','./icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
